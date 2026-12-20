@@ -117,18 +117,18 @@ function initials(name) {
 const dotInitials = name => initials(name).split('').join('.') + '.';
 
 function mascot(cls = '') {
-  // portrait viewBox with fixed width/height attributes so no browser can squash it
-  return `<svg class="mascot ${cls}" width="120" height="140" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-  <ellipse cx="60" cy="134" rx="28" ry="4.5" fill="rgb(20 10 60/.18)"/>
-  <path d="M26 44C24 24 33 13 45 14c6 1 10 5 15 5s9-4 15-5c12-1 21 10 19 30-1 14-5 24-7 34-2 14-2 34-8 46-3 6-9 5-10-3-1-11-2-21-6-26-2-3-4-3-6 0-4 5-5 15-6 26-1 8-7 9-10 3-6-12-6-32-8-46-2-10-6-20-7-34Z" fill="#fff" stroke="#d8cdf7" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M75 14c12-1 21 10 19 30-1 14-5 24-7 34-2 14-2 34-8 46-3 6-9 5-10-3 5-25 13-51 15-75 1-16-3-26-9-32Z" fill="#ece6ff"/>
-  <path d="M34 33c1-7 6-11 12-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="48" cy="54" rx="4.4" ry="5.6" fill="#2b1f55"/><ellipse cx="72" cy="54" rx="4.4" ry="5.6" fill="#2b1f55"/>
-  <circle cx="49.7" cy="51.8" r="1.7" fill="#fff"/><circle cx="73.7" cy="51.8" r="1.7" fill="#fff"/>
-  <ellipse cx="39" cy="65" rx="5.5" ry="3.3" fill="#ff9fb8" opacity=".85"/><ellipse cx="81" cy="65" rx="5.5" ry="3.3" fill="#ff9fb8" opacity=".85"/>
-  <path d="M54 65q6 6.5 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <path d="M105 10l2.6 6.4L114 19l-6.4 2.6L105 28l-2.6-6.4L96 19l6.4-2.6Z" fill="#ffd23f"/>
-  <path d="M11 50l1.6 3.9 3.9 1.6-3.9 1.6L11 61l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
+  // fixed width/height attributes so no browser can squash it
+  return `<svg class="mascot ${cls}" width="120" height="120" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <ellipse cx="60" cy="113" rx="30" ry="4.5" fill="rgb(20 10 60/.18)"/>
+  <path d="M24 42C22 24 30 14 42 15c7 1 11 5 18 5s11-4 18-5c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4-1-8-2-16-6-20-3-3-7-3-10 0-4 4-5 12-6 20-1 7-6 9-9 4-5-8-6-22-8-34-2-8-7-16-8-28Z" fill="#fff" stroke="#d8cdf7" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M78 15c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4 4-20 11-42 13-60 1-12-2-20-6-25Z" fill="#ece6ff"/>
+  <path d="M32 31c1-7 6-10 12-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="48" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/><ellipse cx="72" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/>
+  <circle cx="49.6" cy="48" r="1.6" fill="#fff"/><circle cx="73.6" cy="48" r="1.6" fill="#fff"/>
+  <ellipse cx="39" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/><ellipse cx="81" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/>
+  <path d="M54 60q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M104 12l2.6 6.4L113 21l-6.4 2.6L104 30l-2.6-6.4L95 21l6.4-2.6Z" fill="#ffd23f"/>
+  <path d="M12 46l1.6 3.9 3.9 1.6-3.9 1.6L12 57l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
 </svg>`;
 }
 

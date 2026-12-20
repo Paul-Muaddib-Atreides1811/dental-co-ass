@@ -1,6 +1,6 @@
 /* Dental co-ass offline worker: serves the app's own files from the device.
    It never sees or sends your data: patients, logbook and photos stay in the app's storage. */
-const CACHE = 'dental-co-ass-c542ebe52a';
+const CACHE = 'dental-co-ass-88d1acd211';
 const FILES = ["./", "app.css", "fonts.css", "fonts/pjs-latin-1.woff2", "fonts/pjs-latin-ext-0.woff2", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "js/core.js", "js/domain.js", "js/forms.js", "js/i18n.js", "js/main.js", "js/odo.js", "js/ptexport.js", "js/pwa.js", "js/ref.js", "js/shell.js", "js/sync.js", "js/views.js", "manifest.webmanifest"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
