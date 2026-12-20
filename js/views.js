@@ -295,6 +295,7 @@ function ptDetail(p, mobile) {
       <button class="btn ghost sm" type="button" data-act="newAppt" data-pt="${p.id}">${ic('cal', 'sm')}${esc(t('schedule'))}</button>
       <button class="btn ghost sm" type="button" data-act="newVisit" data-pt="${p.id}">${ic('clip', 'sm')}${esc(t('logVisit'))}</button>
       <button class="btn ghost sm" type="button" data-act="newLog" data-pt="${p.id}">${ic('checks', 'sm')}${esc(t('toLogbook'))}</button>
+      <button class="btn ghost sm" type="button" data-act="ptExport" data-id="${p.id}">${ic('download', 'sm')}${esc(t('exportBtn'))}</button>
     </div>
     <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="ptTab" data-v="${k}">${esc(l)}</button>`).join('')}</div>
     ${body}

@@ -144,6 +144,7 @@ const ACT = {
   ptTab: el => { S.ui.ptTab = el.dataset.v; render(); },
   filterTag: el => { S.ui.ptTag = el.dataset.v; S.ui.patientId = null; render(); },
   waSheet: el => FORMS.wa({ pt: el.dataset.id }),
+  ptExport: el => FORMS.ptExport({ id: el.dataset.id }),
   newVisit: el => FORMS.visit({ pt: el.dataset.pt }),
   editVisit: el => FORMS.visit({ pt: el.dataset.pt, id: el.dataset.id }),
   planToggle: el => {
