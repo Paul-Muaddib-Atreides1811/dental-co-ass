@@ -117,17 +117,17 @@ function initials(name) {
 const dotInitials = name => initials(name).split('').join('.') + '.';
 
 function mascot(cls = '') {
-  return `<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true">
-  <ellipse cx="60" cy="111" rx="30" ry="5" fill="rgb(20 10 60/.18)"/>
-  <path d="M30 30C30 15 44 10 52 14c4 2 12 2 16 0 8-4 22 1 22 16 0 15-6 23-8 37-2 16-4 36-12 36s-6-22-10-22-2 22-10 22-10-20-12-36c-2-14-8-22-8-37Z" fill="#fff" stroke="#d8cdf7" stroke-width="2"/>
-  <path d="M75 15c9-1 15 6 15 15 0 15-6 23-8 37-2 16-4 36-12 36-4 0-5-6-6-14 7-18 15-43 11-74Z" fill="#ece6ff"/>
-  <path d="M38 27c0-6 5-9 10-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="49" cy="51" rx="4.2" ry="5.2" fill="#2b1f55"/><ellipse cx="71" cy="51" rx="4.2" ry="5.2" fill="#2b1f55"/>
-  <circle cx="50.6" cy="49" r="1.6" fill="#fff"/><circle cx="72.6" cy="49" r="1.6" fill="#fff"/>
-  <ellipse cx="41" cy="61" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/><ellipse cx="79" cy="61" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/>
-  <path d="M54 61q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <path d="M100 14l2.6 6.4L109 23l-6.4 2.6L100 32l-2.6-6.4L91 23l6.4-2.6Z" fill="#ffd23f"/>
-  <path d="M14 44l1.6 3.9 3.9 1.6-3.9 1.6L14 55l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
+  return `<svg class="mascot ${cls}" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <ellipse cx="60" cy="113" rx="30" ry="4.5" fill="rgb(20 10 60/.18)"/>
+  <path d="M24 42C22 24 30 14 42 15c7 1 11 5 18 5s11-4 18-5c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4-1-8-2-16-6-20-3-3-7-3-10 0-4 4-5 12-6 20-1 7-6 9-9 4-5-8-6-22-8-34-2-8-7-16-8-28Z" fill="#fff" stroke="#d8cdf7" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M78 15c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4 4-20 11-42 13-60 1-12-2-20-6-25Z" fill="#ece6ff"/>
+  <path d="M32 31c1-7 6-10 12-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="48" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/><ellipse cx="72" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/>
+  <circle cx="49.6" cy="48" r="1.6" fill="#fff"/><circle cx="73.6" cy="48" r="1.6" fill="#fff"/>
+  <ellipse cx="39" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/><ellipse cx="81" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/>
+  <path d="M54 60q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M104 12l2.6 6.4L113 21l-6.4 2.6L104 30l-2.6-6.4L95 21l6.4-2.6Z" fill="#ffd23f"/>
+  <path d="M12 46l1.6 3.9 3.9 1.6-3.9 1.6L12 57l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
 </svg>`;
 }
 

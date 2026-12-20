@@ -156,7 +156,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box
 .hero .hi{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
 .hero h1{color:#fff}
 .hero .sub{opacity:.85;margin-top:6px}
-.hero .masc{width:118px;height:118px;margin:-6px -4px -10px 0}
+.hero .masc{width:118px;height:118px;margin:-6px -4px -10px 0;flex:none;aspect-ratio:1}
+.mascot{flex:none;aspect-ratio:1;overflow:visible}
 .bubble{background:#fff;color:#2b1f55;border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;font-weight:600;max-width:420px;box-shadow:0 6px 16px rgb(0 0 0/.12)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat{background:#fff;color:#1c1630;border-radius:18px;padding:12px;display:grid;gap:2px;text-align:center}
