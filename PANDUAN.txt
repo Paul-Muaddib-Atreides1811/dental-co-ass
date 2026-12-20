@@ -1,0 +1,87 @@
+DENTAL CO-ASS — versi aplikasi mandiri (offline)
+=================================================
+
+Folder ini berisi aplikasi Dental co-ass yang bisa dipasang di layar utama
+iPhone, iPad, dan HP Android, dan tetap jalan tanpa internet.
+
+PRIVASI
+- Semua data (pasien, logbook, jadwal, catatan, foto) tersimpan di
+  perangkat tempat aplikasi dipasang. Aplikasi ini tidak punya server, dan
+  diblokir (Content-Security-Policy) dari menghubungi alamat mana pun selain
+  sinkron terenkripsi ke GitHub di bawah ini.
+- File di folder ini hanya berisi kode aplikasi, tanpa data pasien. Aman
+  diunggah ke hosting gratis.
+- Sinkron iPhone <-> iPad (opsional, lihat LANGKAH 3): data dienkripsi di
+  perangkat dengan kata sandi sinkronmu (AES-256) sebelum dikirim ke repo
+  GitHub PRIVAT milikmu. GitHub hanya menyimpan data acak yang tidak bisa
+  dibaca. Satu-satunya alamat internet yang boleh dihubungi aplikasi adalah
+  api.github.com.
+- Tanpa sinkron, data bisa dipindah lewat Pengaturan > Unduh cadangan (.json),
+  kirim via AirDrop/Files, lalu Pengaturan > Pulihkan cadangan.
+- Kalau ikon aplikasi dihapus dari layar utama, datanya ikut terhapus.
+  Buat cadangan rutin.
+
+LANGKAH 1 — Taruh aplikasi di internet (sekali saja, pakai laptop)
+Pilihan A: GitHub Pages (gratis, permanen)
+  1. Buat akun di https://github.com lalu login.
+  2. Klik "+" > "New repository". Nama: dental-co-ass. Pilih Public.
+     Klik "Create repository".
+  3. Klik tautan "uploading an existing file". Ekstrak dental-co-ass.zip,
+     buka folder dental-co-ass, pilih SEMUA isinya (index.html, app.css,
+     sw.js, folder js, icons, fonts, dll.), lalu seret ke halaman itu.
+     Klik "Commit changes".
+  4. Buka Settings > Pages. Di "Build and deployment", Source:
+     "Deploy from a branch", Branch: main, folder: / (root). Klik Save.
+  5. Tunggu 1–2 menit. Alamatnya akan muncul, misalnya
+     https://namakamu.github.io/dental-co-ass/
+
+Pilihan B: Netlify (gratis)
+  1. Buat akun di https://app.netlify.com lalu login.
+  2. Buka https://app.netlify.com/drop dan seret folder dental-co-ass
+     (yang sudah diekstrak) ke halaman itu.
+  3. Alamatnya muncul, misalnya https://nama-acak.netlify.app
+
+LANGKAH 2 — Pasang di iPhone / iPad
+  1. Buka alamat tadi di Safari (harus Safari di iPhone/iPad).
+  2. Ketuk tombol Bagikan (kotak dengan panah ke atas).
+  3. Gulir ke bawah, ketuk "Tambah ke Layar Utama", lalu "Tambah".
+  4. Buka Dental co-ass dari ikon di layar utama, bukan dari Safari.
+     Data yang diisi di Safari biasa terpisah dari data di ikon.
+  Pengingat: aktifkan di Pengaturan > Notifikasi (iOS/iPadOS 16.4 ke atas).
+  Pengingat muncul saat aplikasi sedang dibuka; supaya tetap berbunyi saat
+  tertutup, tambahkan jadwal ke kalender HP (tombol Google Calendar / .ics).
+
+LANGKAH 2 — Pasang di HP Android
+  1. Buka alamat tadi di Chrome.
+  2. Menu ⋮ > "Instal aplikasi" (atau "Tambahkan ke layar utama").
+
+LANGKAH 3 — Sinkron otomatis iPhone <-> iPad
+  A. Siapkan tempat data (sekali saja, di github.com):
+     1. "+" > "New repository". Nama: dental-co-ass-data. Pilih PRIVATE.
+        Centang "Add a README file". Klik "Create repository".
+        (Ini repo terpisah dari repo aplikasi.)
+     2. Foto profil > Settings > Developer settings > Personal access tokens >
+        Fine-grained tokens > "Generate new token".
+        - Token name: dental-co-ass
+        - Expiration: pilih yang terlama
+        - Repository access: "Only select repositories" > dental-co-ass-data
+        - Permissions > Repository permissions > Contents: "Read and write"
+        Klik "Generate token" dan salin tokennya (diawali github_pat_).
+  B. Di iPhone (yang sudah berisi data):
+     Pengaturan > "Sinkron otomatis iPhone <-> iPad" > Atur sinkron.
+     Isi repo (contoh: namakamu/dental-co-ass-data), token, dan kata sandi
+     sinkron baru (min. 8 karakter, CATAT, tidak bisa dipulihkan) > Sambungkan.
+     Lalu ketuk "Salin kode sambung" dan kirim ke iPad (AirDrop/Catatan).
+  C. Di iPad (baru dipasang, JANGAN isi apa pun dulu):
+     Di layar sambutan ketuk "Sudah pakai di iPhone/iPad lain? Sambungkan
+     perangkat ini dulu". Tempel kode sambung, ketik kata sandi yang sama,
+     lalu Sambungkan. Data iPhone akan muncul di iPad.
+  Setelah itu sinkron berjalan sendiri: saat aplikasi dibuka, setiap ada
+  perubahan, dan tiap 45 detik selama aplikasi terbuka. Butuh internet;
+  saat offline perubahan disimpan dan dikirim begitu online lagi.
+  Kalau token kedaluwarsa: buat token baru (langkah A2), lalu Putuskan
+  sinkron dan Sambungkan lagi di tiap perangkat dengan token baru.
+
+MEMPERBARUI APLIKASI
+  Unggah ulang semua file versi baru ke tempat yang sama (timpa yang lama).
+  Data di perangkat tidak hilang. Aplikasi terbarui setelah dibuka 1–2 kali.
