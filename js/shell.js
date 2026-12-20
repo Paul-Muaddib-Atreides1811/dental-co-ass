@@ -1,14 +1,11 @@
 'use strict';
 /* Opening screen and small page helpers that run before the app. */
 (function () {
-  /* Opening screen: the full logo animation plays on the first open of the day; later opens
-     show it only while data loads. Tap to skip once the app is ready. */
+  /* Opening screen: the logo animation always plays to the end (about 4.5 s) before the app shows. */
   var sp = document.getElementById('splash');
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* old browser */ }
-  var day = new Date().toDateString(), first = true;
-  try { first = localStorage.getItem('koasgigi:splashDay') !== day; localStorage.setItem('koasgigi:splashDay', day); } catch (e) { /* storage blocked */ }
-  var t0 = Date.now(), minMs = reduce ? 600 : first ? 4400 : 1600, ready = false, gone = false;
+  var t0 = Date.now(), minMs = reduce ? 1200 : 4600, ready = false, gone = false;
   try { if (/^en/i.test(localStorage.getItem('koasgigi:lang') || navigator.language || '')) document.getElementById('splashmsg').textContent = 'Loading…'; } catch (e) { /* default text */ }
   function hide() {
     if (gone || !sp) return;
@@ -22,8 +19,7 @@
     setTimeout(hide, Math.max(0, minMs - (Date.now() - t0)));
   };
   if (sp) {
-    sp.addEventListener('click', function () { if (ready) hide(); });
-    setTimeout(function () { if (!ready && sp) sp.classList.add('wait'); }, 4600);
+    setTimeout(function () { if (!ready && sp) sp.classList.add('wait'); }, 5200);
     // never trap anyone behind the opening screen
     setTimeout(function () { window.splashReady(); }, 20000);
   }

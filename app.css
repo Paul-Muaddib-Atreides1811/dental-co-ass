@@ -425,7 +425,7 @@ table.t th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--
 #side .brand .brandimg{width:40px;height:40px;border-radius:12px}
 .brandimg.big{width:96px;height:96px;border-radius:24px}
 /* opening screen: animated dental co-ass logo */
-#splash{position:fixed;inset:0;z-index:300;background:#fff;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));transition:opacity .45s ease,visibility .45s;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:300;background:#fff;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));transition:opacity .45s ease,visibility .45s}
 #splash svg{display:block;width:min(82vw,560px,72vh);height:auto;overflow:visible}
 #splash .sp-msg{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center;font:600 14px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#5b6478;opacity:0;transition:opacity .3s}
 #splash.wait .sp-msg{opacity:1}
