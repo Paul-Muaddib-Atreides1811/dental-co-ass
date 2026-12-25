@@ -250,7 +250,8 @@ FORMS.appt = function formAppt(args = {}) {
       if (p && a.reqId && !tags.has('r:' + a.reqId)) { const x = clone(p); x.tags = [...tags, 'r:' + a.reqId]; put('patients', x); }
     }
     afterApptStatus(a, prev);
-    if (!ex) toast(t('apptSaved'));
+    if (typeof calNeeds === 'function' && calNeeds()) toast(t(ex ? 'apptSavedCalUpd' : 'apptSavedCal'), { label: t('calAddShort'), fn: () => FORMS.calSync({}) });
+    else if (!ex) toast(t('apptSaved'));
   });
 };
 function afterApptStatus(a, prev) {
@@ -290,7 +291,7 @@ function apptMenu(id) {
       </div></div>`,
   });
   $('.chips', dlg).addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) setApptStatus(id, b.dataset.st); });
-  $('#am_ics', dlg).addEventListener('click', () => saveFile(`jadwal-${a.date}.ics`, buildIcs([a]), 'text/calendar'));
+  $('#am_ics', dlg).addEventListener('click', () => FORMS.calSync({ id }));
   $('#am_pt', dlg)?.addEventListener('click', () => { closeModal(); S.ui.patientId = a.patientId; S.ui.ptTab = 'sum'; go('patients'); });
   $('#am_edit', dlg).addEventListener('click', () => FORMS.appt({ id }));
 }

@@ -436,3 +436,4 @@ table.t th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--
 ol.steps{margin:0;padding-left:22px;display:grid;gap:8px}
 ol.steps li{padding-left:4px}
 html:has(#modal.open),html:has(#modal.open) body{overflow:hidden}
+.calnudge{align-items:center;flex-wrap:wrap;margin-top:12px}.calnudge>span{flex:1 1 220px}.calnudge .btn{flex:none;margin-left:auto}

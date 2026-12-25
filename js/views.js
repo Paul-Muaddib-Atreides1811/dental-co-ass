@@ -85,6 +85,7 @@ function vHome() {
     </div>
   </section>
   ${hasSample() ? `<div class="banner"><span>${esc(t('sampleBanner'))}</span><button class="link" type="button" data-act="clearSample">${esc(t('removeSample'))}</button></div>` : ''}
+  ${typeof calNudge === 'function' ? calNudge() : ''}
   ${Store.mode === 'local' && Store.note ? `<div class="banner"><span>${esc(t('localBanner'))}</span></div>` : ''}
   ${ds.length ? `<div class="sec"><div class="sec-h"><h2>${esc(t('deptProgress'))}</h2><button class="link" type="button" data-go="progress">${esc(t('seeAll'))}</button></div>
   <div class="mini-depts">${ds.map((d, i) => { const s = deptStats(d); return `<button class="mini" type="button" data-act="openDept" data-id="${d.id}" style="background:${tintOf(d.color)}">${blob(i, d.color, moodOf(s.pct))}<b>${esc(d.name)}</b><span class="pc">${s.pct}%</span>${barHtml(s.capA, 0, 0, s.target, 'thin')}<span class="small" style="opacity:.75;font-weight:600">${s.capA}/${s.target} ACC${s.p ? ' · ' + s.p + ' ' + esc(t('waitShort')) : ''}</span></button>`; }).join('')}</div></div>` : `<div class="sec card empty">${blob(0, 'violet')}<p>${esc(t('noDepts'))}</p><button class="btn" type="button" data-go="progress">${esc(t('setupDepts'))}</button></div>`}
@@ -383,7 +384,8 @@ function vCalendar() {
       <button class="iconbtn" type="button" data-act="calNav" data-v="1" aria-label="${esc(t('nextMonth'))}">${ic('right')}</button></div>
       <div class="cal">${dn.map(x => `<div class="dn">${esc(x)}</div>`).join('')}${cells}</div>
       <div class="row wrap small muted" style="gap:14px"><span class="row" style="gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:var(--pri);display:inline-block"></i>${esc(t('patient'))}</span><span class="row" style="gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:var(--pend);display:inline-block"></i>${esc(t('personalEvent'))}</span><span class="row" style="gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block"></i>${esc(t('as_done'))}</span><span class="row" style="gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block"></i>${esc(t('cancelNoShow'))}</span></div>
-      <div class="row wrap"><button class="btn ghost sm" type="button" data-act="calToday">${esc(t('today'))}</button><button class="btn line sm" type="button" data-act="icsAll">${ic('download', 'sm')}${esc(t('exportIcs'))}</button></div>
+      <div class="row wrap"><button class="btn ghost sm" type="button" data-act="calToday">${esc(t('today'))}</button><button class="btn line sm" type="button" data-act="calSync">${ic('bell', 'sm')}${esc(t('exportIcs'))}</button></div>
+      ${typeof calStatusLine === 'function' ? calStatusLine() : ''}
     </div>
     <div class="stack">
       <div class="sec-h" style="margin:0"><h2>${esc(fmtLong(S.ui.calDay))}</h2><button class="btn sm" type="button" data-act="newAppt" data-date="${S.ui.calDay}">${ic('plus', 'sm')}${esc(t('add'))}</button></div>

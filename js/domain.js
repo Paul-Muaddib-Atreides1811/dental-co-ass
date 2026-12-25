@@ -238,20 +238,47 @@ function apptSummary(a) {
   const what = a.type === 'personal' ? (a.title || '') : [apptName(a, true), a.proc || (a.reqId ? reqName(a.reqId) : '')].filter(Boolean).join(' · ');
   return what;
 }
-function buildIcs(list) {
+const icsUtc = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+// RFC 5545: lines longer than 75 bytes are folded (UTF-8 aware, never splits a character)
+function icsFold(line) {
+  const enc = new TextEncoder();
+  let out = '', cur = '', n = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (n + b > 74) { out += cur + '\r\n '; cur = ''; n = 1; }
+    cur += ch; n += b;
+  }
+  return out + cur;
+}
+/* list: appointments to add or update; opts.seq: {id: sequence}; opts.cancel: [{id, date, time, dur, sum, seq}] */
+function buildIcs(list, opts = {}) {
   const now = new Date();
-  const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dental co-ass//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const stamp = icsUtc(now);
+  const pr = prefs();
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dental co-ass//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Dental co-ass'];
   for (const a of list) {
     const [s, e] = apptRange(a);
-    lines.push('BEGIN:VEVENT', `UID:${a.id}@dental-co-ass`, `DTSTAMP:${stamp}`, `DTSTART:${icsTime(s)}`, `DTEND:${icsTime(e)}`,
-      `SUMMARY:${icsEsc(apptSummary(a))}`, `LOCATION:${icsEsc(a.loc || '')}`, `DESCRIPTION:${icsEsc(a.note || '')}`);
-    if (!a.rem || a.rem.d1 !== false) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t('remindD1Short'))}`, 'TRIGGER:-P1D', 'END:VALARM');
-    if (!a.rem || a.rem.h1 !== false) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t('remindH1Short'))}`, 'TRIGGER:-PT1H', 'END:VALARM');
+    const sum = apptSummary(a);
+    const desc = [a.type === 'personal' ? '' : (a.proc || (a.reqId ? reqName(a.reqId) : '')), pr.initialsInCal ? '' : (a.note || ''), 'Dental co-ass'].filter(Boolean).join('\n');
+    lines.push('BEGIN:VEVENT', `UID:${a.id}@dental-co-ass`, `DTSTAMP:${stamp}`, `SEQUENCE:${(opts.seq && opts.seq[a.id]) || 0}`, `DTSTART:${icsTime(s)}`, `DTEND:${icsTime(e)}`,
+      `SUMMARY:${icsEsc(sum)}`, `LOCATION:${icsEsc(a.loc || '')}`, `DESCRIPTION:${icsEsc(desc)}`, 'STATUS:CONFIRMED');
+    if (!a.rem || a.rem.d1 !== false) {
+      // the day before at the chosen reminder hour: time to send the WhatsApp confirmation
+      const at = dtOf(addDays(a.date, -1), pad(num(pr.remindHour ?? 9)) + ':00');
+      const msg = a.type === 'personal' ? t('calD1Personal', { n: sum, t: a.time || '' }) : t('calD1', { n: sum, t: a.time || '' });
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(msg)}`, `TRIGGER;VALUE=DATE-TIME:${icsUtc(at)}`, 'END:VALARM');
+    }
+    if (!a.rem || a.rem.h1 !== false) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t('remSoon', { n: sum, t: a.time || '' }))}`, 'TRIGGER:-PT1H', 'END:VALARM');
     lines.push('END:VEVENT');
   }
+  for (const c of opts.cancel || []) {
+    // same UID with a higher SEQUENCE and no alarms, so the calendar updates the old event instead of ringing
+    const [s, e] = apptRange(c);
+    lines.push('BEGIN:VEVENT', `UID:${c.id}@dental-co-ass`, `DTSTAMP:${stamp}`, `SEQUENCE:${c.seq}`, `DTSTART:${icsTime(s)}`, `DTEND:${icsTime(e)}`,
+      `SUMMARY:${icsEsc(t('calCancelledPrefix') + ' ' + (c.sum || ''))}`, 'STATUS:CANCELLED', 'END:VEVENT');
+  }
   lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
+  return lines.map(icsFold).join('\r\n') + '\r\n';
 }
 function gcalHref(a) {
   const [s, e] = apptRange(a);

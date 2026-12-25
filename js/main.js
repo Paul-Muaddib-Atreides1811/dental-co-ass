@@ -178,11 +178,8 @@ const ACT = {
   calDay: el => { S.ui.calDay = el.dataset.v; S.ui.calMonth = el.dataset.v.slice(0, 7); render(); },
   calNav: el => { const [y, m] = S.ui.calMonth.split('-').map(Number); S.ui.calMonth = ymd(new Date(y, m - 1 + Number(el.dataset.v), 1)).slice(0, 7); render(); },
   calToday: () => { S.ui.calDay = today(); S.ui.calMonth = today().slice(0, 7); render(); },
-  icsAll: () => {
-    const list = appts().filter(a => a.date >= today() && (a.status === 'sched' || a.status === 'conf'));
-    if (!list.length) { toast(t('noUpcoming')); return; }
-    saveFile(`dental-co-ass-jadwal-${today()}.ics`, buildIcs(list), 'text/calendar');
-  },
+  icsAll: () => FORMS.calSync({}),
+  calSync: () => FORMS.calSync({}),
   newNote: () => FORMS.note({}),
   openNote: el => FORMS.note({ id: el.dataset.id }),
   noteCat: el => { S.ui.noteCat = el.dataset.v; render(); },
