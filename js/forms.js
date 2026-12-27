@@ -624,16 +624,29 @@ async function importJson(file) {
     const moved = {};
     for (const [id, d] of Object.entries(j.photos || {})) {
       try {
-        if (typeof d !== 'string' || !d.startsWith('data:image/')) continue;
+        if (!SAFE_ID.test(id) || typeof d !== 'string' || !d.startsWith('data:image/')) continue;
         const blob = await (await fetch(d)).blob();
         moved[id] = Store.mode === 'cloud' ? await storePhoto(blob, d) : (await putLocalPhoto(id, blob), { local: id });
       } catch (e) { /* skip one bad photo */ }
     }
     let n = 0;
-    for (const c of COLS) for (const o of Object.values(j.data[c] || {})) {
-      if (!o || !o.id) continue;
-      if (c === 'patients' && Array.isArray(o.photos)) o.photos = o.photos.map(ph => (ph.local && moved[ph.local] ? { ...ph, local: undefined, ...moved[ph.local] } : ph));
-      put(c, o, true); n++;
+    const now = Date.now();
+    for (const c of COLS) {
+      const add = {};
+      for (const o of Object.values(j.data[c] || {})) {
+        // ids end up in the page's HTML: accept only the shape the app makes
+        if (!o || typeof o.id !== 'string' || !SAFE_ID.test(o.id)) continue;
+        // a newer copy here (or synced from another device) wins over an old backup
+        if ((S.data[c][o.id]?.updatedAt || 0) > (o.updatedAt || 0)) continue;
+        if (c === 'patients' && Array.isArray(o.photos)) o.photos = o.photos.map(ph => (ph.local && moved[ph.local] ? { ...ph, local: undefined, ...moved[ph.local] } : ph));
+        add[o.id] = o; n++;
+      }
+      if (Store.mode !== 'local') { Object.values(add).forEach(o => put(c, o, true)); continue; }
+      // one write per list: saving item by item rewrites the whole list each time
+      for (const o of Object.values(add)) add[o.id] = { ...o, updatedAt: now, createdAt: o.createdAt || now };
+      S.data[c] = { ...S.data[c], ...add };
+      if (!lsSet(LSK + c, S.data[c])) toast(t('storageFull'));
+      if (typeof syncChanged === 'function') syncChanged(c, '', false);
     }
     scheduleRender();
     toast(t('imported', { n }));

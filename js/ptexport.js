@@ -66,44 +66,43 @@ function ptExportText(p, anon) {
 }
 const odoLab = k => L((SURF_TOOLS.find(x => x.k === k) || WHOLE_TOOLS.find(x => x.k === k) || {}).l) || k;
 
-const hx = s => esc(s == null ? '' : String(s));
 async function ptExportHtml(p, { anon, photos }) {
   const med = p.med || {};
   const a = age(p);
   const conds = (med.cond || []).map(c => t('cond_' + c));
   const name = ptExportName(p, anon);
-  const sec = (title, inner) => inner ? `<section><h2>${hx(title)}</h2>${inner}</section>` : '';
-  const tbl = (head, rows) => rows.length ? `<table><thead><tr>${head.map(h => `<th>${hx(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+  const sec = (title, inner) => inner ? `<section><h2>${esc(title)}</h2>${inner}</section>` : '';
+  const tbl = (head, rows) => rows.length ? `<table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
 
   const idRows = [
-    [t('fullName'), hx(name)],
-    !anon && p.rm ? ['RM', hx(p.rm)] : null,
-    [t('sex'), hx(p.sex === 'L' ? t('male') : p.sex === 'P' ? t('female') : '-')],
-    a != null ? [t('ageYears'), hx(a)] : null,
-    !anon && p.phone ? [t('contact'), hx(p.phone)] : null,
-    !anon && p.address ? [t('address').replace(/\s*\(.*\)$/, ''), hx(p.address)] : null,
-    ['Status', hx(t('ps_' + (p.status || 'active')))],
-    (p.tags || []).length ? [t('caseTags'), hx(p.tags.map(tagLabel).join(', '))] : null,
+    [t('fullName'), esc(name)],
+    !anon && p.rm ? ['RM', esc(p.rm)] : null,
+    [t('sex'), esc(p.sex === 'L' ? t('male') : p.sex === 'P' ? t('female') : '-')],
+    a != null ? [t('ageYears'), esc(a)] : null,
+    !anon && p.phone ? [t('contact'), esc(p.phone)] : null,
+    !anon && p.address ? [t('address').replace(/\s*\(.*\)$/, ''), esc(p.address)] : null,
+    ['Status', esc(t('ps_' + (p.status || 'active')))],
+    (p.tags || []).length ? [t('caseTags'), esc(p.tags.map(tagLabel).join(', '))] : null,
   ].filter(Boolean);
-  const identity = `<table class="kv"><tbody>${idRows.map(([k, v]) => `<tr><th>${hx(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
+  const identity = `<table class="kv"><tbody>${idRows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
 
   const medItems = [
-    med.allergy ? `<b>${hx(t('allergy'))}:</b> ${hx(med.allergy)}` : '',
-    conds.length ? hx(conds.join(', ')) : '',
-    med.meds ? `<b>${hx(t('meds'))}:</b> ${hx(med.meds)}` : '',
-    med.bp ? `<b>${hx(t('bp'))}:</b> ${hx(med.bp)}` : '',
+    med.allergy ? `<b>${esc(t('allergy'))}:</b> ${esc(med.allergy)}` : '',
+    conds.length ? esc(conds.join(', ')) : '',
+    med.meds ? `<b>${esc(t('meds'))}:</b> ${esc(med.meds)}` : '',
+    med.bp ? `<b>${esc(t('bp'))}:</b> ${esc(med.bp)}` : '',
   ].filter(Boolean);
   const medHtml = medItems.length ? `<div class="alert">${medItems.map(x => `<div>${x}</div>`).join('')}</div>` : `<p class="muted">-</p>`;
 
   const odo = p.odo || {};
   const hasOdo = Object.keys(odo).length > 0;
-  const odoHtml = hasOdo ? `<div class="odowrap">${odoSvg(odo, p.odoMode || 'perm', null)}</div>${odoSummary(odo)}${dmfHtml(odo)}` : `<p class="muted">${hx(t('odoEmpty'))}</p>`;
+  const odoHtml = hasOdo ? `<div class="odowrap">${odoSvg(odo, p.odoMode || 'perm', null)}</div>${odoSummary(odo)}${dmfHtml(odo)}` : `<p class="muted">${esc(t('odoEmpty'))}</p>`;
 
-  const planRows = (p.plan || []).map(x => [x.done ? '✓' : '○', hx(x.tooth || ''), hx(x.proc || ''), hx(x.reqId ? reqName(x.reqId) : '')]);
+  const planRows = (p.plan || []).map(x => [x.done ? '✓' : '○', esc(x.tooth || ''), esc(x.proc || ''), esc(x.reqId ? reqName(x.reqId) : '')]);
   const vs = sortBy([...(p.visits || [])], v => v.date + (v.createdAt || ''), -1);
-  const visitRows = vs.map(v => [hx(fmtDate(v.date)), hx(t('att_' + (v.att || 'came'))), hx(v.tooth || ''), hx(v.did || ''), hx(v.next || '')]);
-  const logRows = ptLogs(p).map(l => [hx(fmtDate(l.date)), hx(deptOf(l.deptId)?.name || ''), hx(reqName(l.reqId)), hx(l.tooth || ''), hx([l.dx, l.tx].filter(Boolean).join(' / ')), hx(l.dpjp || ''), hx(stLabel(l.status))]);
-  const apptRows = ptAppts(p).map(x => [hx(fmtDate(x.date)), hx(x.time || ''), hx(x.proc || ''), hx(x.loc || ''), hx(t('as_' + x.status))]);
+  const visitRows = vs.map(v => [esc(fmtDate(v.date)), esc(t('att_' + (v.att || 'came'))), esc(v.tooth || ''), esc(v.did || ''), esc(v.next || '')]);
+  const logRows = ptLogs(p).map(l => [esc(fmtDate(l.date)), esc(deptOf(l.deptId)?.name || ''), esc(reqName(l.reqId)), esc(l.tooth || ''), esc([l.dx, l.tx].filter(Boolean).join(' / ')), esc(l.dpjp || ''), esc(stLabel(l.status))]);
+  const apptRows = ptAppts(p).map(x => [esc(fmtDate(x.date)), esc(x.time || ''), esc(x.proc || ''), esc(x.loc || ''), esc(t('as_' + x.status))]);
 
   let photoHtml = '';
   if (photos && (p.photos || []).length) {
@@ -111,7 +110,7 @@ async function ptExportHtml(p, { anon, photos }) {
     for (const ph of sortBy([...p.photos], x => x.date || '')) {
       const src = await photoDataUrl(ph);
       if (!src) continue;
-      items.push(`<figure><img src="${hx(src)}" alt=""><figcaption>${hx(t('ph_' + (ph.label || 'before')))}${ph.tooth ? ' · ' + hx(ph.tooth) : ''}${ph.date ? ' · ' + hx(fmtDate(ph.date)) : ''}${ph.note ? '<br>' + hx(ph.note) : ''}</figcaption></figure>`);
+      items.push(`<figure><img src="${esc(src)}" alt=""><figcaption>${esc(t('ph_' + (ph.label || 'before')))}${ph.tooth ? ' · ' + esc(ph.tooth) : ''}${ph.date ? ' · ' + esc(fmtDate(ph.date)) : ''}${ph.note ? '<br>' + esc(ph.note) : ''}</figcaption></figure>`);
     }
     photoHtml = items.length ? `<div class="photos">${items.join('')}</div>` : '';
   }
@@ -134,10 +133,10 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:8px;font-siz
 @media print{main{padding:0}@page{margin:14mm}}`;
 
   return `<!DOCTYPE html>
-<html lang="${hx(S.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${hx(t('ptExportDoc'))} - ${hx(name)}</title><style>${css}</style></head>
+<html lang="${esc(S.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(t('ptExportDoc'))} - ${esc(name)}</title><style>${css}</style></head>
 <body><main>
-<header><h1>${hx(name)}</h1><div class="muted small">${hx(t('ptExportDoc'))} · ${hx(fmtLong(today()))}${pr.name ? ' · ' + hx(t('ptExportBy', { n: pr.name })) : ''}</div></header>
+<header><h1>${esc(name)}</h1><div class="muted small">${esc(t('ptExportDoc'))} · ${esc(fmtLong(today()))}${pr.name ? ' · ' + esc(t('ptExportBy', { n: pr.name })) : ''}</div></header>
 ${sec(t('ptIdentity'), identity)}
 ${sec(t('medAlert'), medHtml)}
 ${sec(t('odontogram'), odoHtml)}
@@ -145,9 +144,9 @@ ${sec(t('tabPlan'), tbl(['', t('tooth'), t('procedure'), t('requirement')], plan
 ${sec(t('tabVisits'), tbl([t('date'), t('attendance'), t('tooth'), t('ptDid'), t('nextPlan')], visitRows))}
 ${sec(t('tabLogbook'), tbl([t('date'), t('department'), t('requirement'), t('tooth'), t('diagnosis') + ' / ' + t('treatment'), 'DPJP', t('status')], logRows))}
 ${sec(t('ptApptHistory'), tbl([t('date'), t('time'), t('procedure'), t('location'), t('status')], apptRows))}
-${p.note ? sec(t('notes'), `<p style="white-space:pre-wrap">${hx(p.note)}</p>`) : ''}
+${p.note ? sec(t('notes'), `<p style="white-space:pre-wrap">${esc(p.note)}</p>`) : ''}
 ${photoHtml ? sec(t('tabPhotos'), photoHtml) : ''}
-<footer>${hx(t('ptExportFoot'))}</footer>
+<footer>${esc(t('ptExportFoot'))}</footer>
 </main></body></html>`;
 }
 

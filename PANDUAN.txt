@@ -77,7 +77,7 @@ LANGKAH 3 — Sinkron otomatis iPhone <-> iPad
      perangkat ini dulu". Tempel kode sambung, ketik kata sandi yang sama,
      lalu Sambungkan. Data iPhone akan muncul di iPad.
   Setelah itu sinkron berjalan sendiri: saat aplikasi dibuka, setiap ada
-  perubahan, dan tiap 45 detik selama aplikasi terbuka. Butuh internet;
+  perubahan (setelah 1 menit tanpa perubahan atau saat aplikasi ditutup), dan tiap 3 menit selama aplikasi terbuka. Butuh internet;
   saat offline perubahan disimpan dan dikirim begitu online lagi.
   Kalau token kedaluwarsa: buat token baru (langkah A2), lalu Putuskan
   sinkron dan Sambungkan lagi di tiap perangkat dengan token baru.

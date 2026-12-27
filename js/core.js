@@ -157,6 +157,7 @@ function blob(i, color, mood = 'ok', cls = 'blob') {
 /* ---------- storage (cloud db when served in Claude, else this device) ---------- */
 const COLS = ['meta', 'depts', 'logs', 'patients', 'appts', 'notes'];
 const LSK = 'koasgigi:v1:';
+const SAFE_ID = /^[\w-]{1,64}$/;
 const Store = { mode: 'loading', db: null, base: '', confirmed: {}, err: null, slow: false, note: '', assets: undefined };
 const WQ = { pending: new Map(), running: new Set() };
 
@@ -352,6 +353,7 @@ async function dropPhoto(p) {
   try {
     if (p.asset) { const a = await getAssets(); a && await a.delete(p.asset); }
     if (p.local) {
+      if (typeof syncPhotoGone === 'function') syncPhotoGone(p.local);
       localStorage.removeItem('koasgigi:photo:' + p.local);
       if (IDB.urls[p.local]) { URL.revokeObjectURL(IDB.urls[p.local]); delete IDB.urls[p.local]; }
       await idbTx('readwrite', st => st.delete(p.local)).catch(() => {});

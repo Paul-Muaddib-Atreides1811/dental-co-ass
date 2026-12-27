@@ -4,7 +4,7 @@
    and stored in YOUR private GitHub repository. GitHub only ever sees encrypted bytes;
    the password never leaves the device. */
 const SYNC = {
-  CFG: 'koasgigi:sync', TOMB: 'koasgigi:tomb', DIR: 'dental-co-ass',
+  CFG: 'koasgigi:sync', TOMB: 'koasgigi:tomb', PUP: 'koasgigi:photoup', DIR: 'dental-co-ass',
   cfg: null, key: null, busy: false, again: false, soon: null, last: 0, state: 'off', err: '',
 };
 const SL = {
@@ -96,10 +96,6 @@ async function putFile(path, bytes, sha) {
   const r = await gh('PUT', `${SYNC.DIR}/${path}`, { message: 'sync', content: b64(bytes), ...(sha ? { sha } : {}) });
   return r && r.content ? r.content.sha : null;
 }
-async function listDir(path) {
-  const r = await gh('GET', `${SYNC.DIR}/${path}`);
-  return new Set(Array.isArray(r) ? r.map(x => x.name) : []);
-}
 
 /* ---------- config ---------- */
 function loadCfg() {
@@ -134,6 +130,7 @@ async function connect(repo, token, pass) {
   const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
   const c = { repo, token: token.trim(), k: b64(raw) };
   lsSet(SYNC.CFG, c);
+  lsSet(SYNC.PUP, []);
   await useCfg(c);
   await syncNow();
 }
@@ -145,10 +142,11 @@ function readPairCode(s) {
 }
 
 /* ---------- merge ---------- */
+const same = (x, y) => (!x && !y) || (!!x && !!y && (x.updatedAt || 0) === (y.updatedAt || 0));
 function mergeAll(Lc, Lt, Rc, Rt) {
   const tomb = { ...Rt };
   for (const [k, v] of Object.entries(Lt)) if (!(tomb[k] >= v)) tomb[k] = v;
-  const cut = Date.now() - 120 * 864e5;
+  const cut = Date.now() - 730 * 864e5; // long enough for a device left unused for a whole rotation
   for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
   const cols = {};
   let toLocal = false, toRemote = false;
@@ -160,8 +158,8 @@ function mergeAll(Lc, Lt, Rc, Rt) {
       const dead = tomb[c + '/' + id];
       if (w && dead && dead >= (w.updatedAt || 0)) w = null;
       if (w) out[id] = w;
-      if ((w || null) !== (a || null)) toLocal = true;
-      if ((w || null) !== (b || null)) toRemote = true;
+      if (!same(w, a)) toLocal = true;
+      if (!same(w, b)) toRemote = true;
     }
     cols[c] = out;
   }
@@ -211,25 +209,36 @@ async function syncPhotos() {
   const ids = new Set();
   for (const p of Object.values(S.data.patients)) for (const ph of p.photos || []) if (ph.local) ids.add(ph.local);
   if (!ids.size) return;
-  const remote = await listDir('photos');
+  // this device remembers what is already on GitHub, so no folder listing is needed
+  const up = new Set(lsGet(SYNC.PUP, []));
   let got = false;
-  for (const id of ids) {
-    const name = id + '.enc';
-    const have = !!IDB.urls[id] || !!(await localPhotoBlob(id));
-    if (have && !remote.has(name)) {
-      const b = await localPhotoBlob(id);
-      if (b) await putFile('photos/' + name, await seal(new Uint8Array(await b.arrayBuffer())), null).catch(e => { if (e.code !== 'conflict') throw e; });
-    } else if (!have && remote.has(name)) {
-      const f = await getFile('photos/' + name);
-      if (f) { await putLocalPhoto(id, new Blob([await open_(f.bytes)], { type: 'image/jpeg' })); got = true; }
+  try {
+    for (const id of ids) {
+      const name = id + '.enc';
+      const have = !!IDB.urls[id] || !!(await localPhotoBlob(id));
+      if (have && !up.has(id)) {
+        const b = await localPhotoBlob(id);
+        // a conflict means the file is already there
+        if (b) { await putFile('photos/' + name, await seal(new Uint8Array(await b.arrayBuffer())), null).catch(e => { if (e.code !== 'conflict') throw e; }); up.add(id); }
+      } else if (!have) {
+        const f = await getFile('photos/' + name);
+        if (f) { await putLocalPhoto(id, new Blob([await open_(f.bytes)], { type: 'image/jpeg' })); up.add(id); got = true; }
+      }
     }
-  }
+  } finally { lsSet(SYNC.PUP, [...up]); }
   if (got) scheduleRender();
 }
 function syncSoon(ms) {
   if (!SYNC.cfg) return;
   clearTimeout(SYNC.soon);
-  SYNC.soon = setTimeout(syncNow, ms == null ? 2500 : ms);
+  SYNC.soon = setTimeout(() => { SYNC.soon = null; syncNow(); }, ms == null ? 60000 : ms); // each upload is a full commit: batch edits
+}
+/* called when a photo is deleted on this device */
+async function syncPhotoGone(id) {
+  if (!SYNC.cfg || !id) return;
+  lsSet(SYNC.PUP, lsGet(SYNC.PUP, []).filter(x => x !== id));
+  // shortcut: offline deletes leave the encrypted file on GitHub; add a retry list if that matters
+  try { const m = await gh('GET', `${SYNC.DIR}/photos/${id}.enc`); if (m && m.sha) await gh('DELETE', `${SYNC.DIR}/photos/${id}.enc`, { message: 'sync', sha: m.sha }); } catch (e) { /* stays encrypted */ }
 }
 /* called by the store on every local change */
 function syncChanged(col, id, deleted) {
@@ -295,7 +304,7 @@ Object.assign(ACT, {
   syncCode: () => copyText(pairCode()),
   syncOff: async () => {
     if (!(await ask(sl('offQ'), { ok: sl('off') }))) return;
-    try { localStorage.removeItem(SYNC.CFG); } catch (e) { /* none */ }
+    try { localStorage.removeItem(SYNC.CFG); localStorage.removeItem(SYNC.PUP); } catch (e) { /* none */ }
     SYNC.cfg = null; SYNC.key = null; setState('off'); scheduleRender();
   },
 });
@@ -307,10 +316,10 @@ Object.assign(ACT, {
   try { await useCfg(c); } catch (e) { return; }
   const kick = () => { if (Store.mode === 'local') syncNow(); else setTimeout(kick, 300); };
   kick();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(200); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(200); else if (SYNC.soon) { clearTimeout(SYNC.soon); SYNC.soon = null; syncNow(); } });
   addEventListener('online', () => syncSoon(200));
   addEventListener('pageshow', () => syncSoon(200));
-  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 45000);
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 180000);
   setInterval(() => { const el = $('#syncstate'); if (el) el.textContent = syncStatusText(); }, 30000);
 })();
 /* the first screen may have been drawn before this file loaded: draw it again with the sync option */
