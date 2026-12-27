@@ -298,22 +298,37 @@ function apptMenu(id) {
 
 /* ---------- visit ---------- */
 /* DPJP: pick one already used in the logbook, or type a new one (it joins the list once saved).
-   The text box #id always holds the value, so saving reads it as before. */
+   Removing a name only hides it from the list: logbook entries keep it. The box #id always holds the value. */
+const dpjpHidden = () => (profile() && profile().dpjpHidden) || [];
 function dpjpField(id, cur) {
-  const names = [...new Set(logs().map(x => x.dpjp).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const hidden = dpjpHidden();
+  const names = [...new Set(logs().map(x => x.dpjp).filter(Boolean))].filter(n => !hidden.includes(n)).sort((a, b) => a.localeCompare(b));
   const isNew = !names.length || (!!cur && !names.includes(cur));
   const sel = isNew ? '__new' : cur || '';
   return fld(t('supervisor'), `<select id="${id}_sel">${opt('', t('dpjpPick'), sel)}${names.map(n => opt(n, n, sel)).join('')}${opt('__new', t('dpjpNew'), sel)}</select>
-    ${inp(id, cur || '', `placeholder="drg. …, Sp.…" aria-label="${esc(t('dpjpNew'))}" class="${isNew ? '' : 'hide'}" style="margin-top:8px"`)}`, 'full');
+    ${inp(id, cur || '', `placeholder="drg. …, Sp.…" aria-label="${esc(t('dpjpNew'))}" class="${isNew ? '' : 'hide'}" style="margin-top:8px"`)}
+    <button class="link small${sel && sel !== '__new' ? '' : ' hide'}" type="button" id="${id}_rm" style="justify-self:start;margin-top:6px">${ic('trash', 'sm')}${esc(t('dpjpRemove'))}</button>`, 'full');
 }
 function bindDpjp(dlg, id) {
-  const sel = $('#' + id + '_sel', dlg), box = $('#' + id, dlg);
+  const sel = $('#' + id + '_sel', dlg), box = $('#' + id, dlg), rm = $('#' + id + '_rm', dlg);
+  const sync = () => rm.classList.toggle('hide', !sel.value || sel.value === '__new');
   sel.addEventListener('change', () => {
     const fresh = sel.value === '__new';
     box.classList.toggle('hide', !fresh);
     box.value = fresh ? '' : sel.value;
+    sync();
     if (fresh) box.focus();
   });
+  rm.addEventListener('click', async () => {
+    const n = sel.value;
+    if (!n || n === '__new' || !(await ask(t('dpjpRemoveQ', { n }), { ok: t('dpjpRemove'), danger: true }))) return;
+    if (!saveProfile({ dpjpHidden: [...dpjpHidden(), n] })) return;
+    sel.querySelector(`option[value="${CSS.escape(n)}"]`)?.remove();
+    sel.value = ''; box.value = ''; sync();
+    toast(t('dpjpRemoved', { n }));
+  });
+  // typing a removed name again brings it back to the list
+  box.addEventListener('change', () => { const v = box.value.trim(); if (dpjpHidden().includes(v)) saveProfile({ dpjpHidden: dpjpHidden().filter(x => x !== v) }); });
 }
 
 FORMS.visit = function formVisit(args = {}) {
