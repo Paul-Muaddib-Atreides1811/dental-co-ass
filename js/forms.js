@@ -12,7 +12,6 @@ FORMS.log = function formLog(args = {}) {
   const ds = depts();
   if (!l.deptId && ds.length) l.deptId = ds[0].id;
   const reqOpts = did => (deptOf(did)?.reqs || []).map(r => opt(r.id, r.name, l.reqId)).join('');
-  const dpjps = [...new Set(logs().map(x => x.dpjp).filter(Boolean))];
   const dlg = openModal({
     title: ex ? t('editLog') : t('newLog'), kind: 'log', args,
     body: `<div class="fgrid">
@@ -25,18 +24,19 @@ FORMS.log = function formLog(args = {}) {
       ${fld('No. RM', inp('lg_rm', l.rm || ''))}
       ${fld(t('diagnosisCode'), inp('lg_dx', l.dx || '', `list="icdList" placeholder="K02.1"`), 'full')}
       ${fld(t('treatment'), inp('lg_tx', l.tx || '', `placeholder="${esc(t('txPh'))}"`), 'full')}
-      ${fld(t('supervisor'), inp('lg_dpjp', l.dpjp || '', `list="dpjpList" placeholder="drg. …, Sp.…"`), 'full')}
+      ${dpjpField('lg_dpjp', l.dpjp)}
       ${fld(t('stage'), inp('lg_stage', l.stage || '', `placeholder="${esc(t('stagePh'))}"`), 'full')}
       <div class="full ${l.status === 'acc' ? '' : 'hide'}" id="lg_accwrap">${fld(t('accDate'), inp('lg_acc', l.accDate || today(), 'type="date"'))}</div>
       ${fld(t('notes'), `<textarea id="lg_note">${esc(l.note || '')}</textarea>`, 'full')}
     </div>
     <datalist id="ptList">${patients().map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
     <datalist id="icdList">${ICD.map(([c, n]) => `<option value="${esc(c + ' ' + L(n))}">`).join('')}</datalist>
-    <datalist id="dpjpList">${dpjps.map(d => `<option value="${esc(d)}">`).join('')}</datalist>`,
+`,
     foot: `${ex ? `<button class="btn danger" type="button" id="lg_del">${ic('trash', 'sm')}${esc(t('delete'))}</button>` : ''}<button class="btn" type="button" id="lg_save">${esc(t('save'))}</button>`,
   });
   if (!ds.length) { $('.mb', dlg).insertAdjacentHTML('afterbegin', `<div class="alert warn" style="margin-bottom:12px">${esc(t('noDeptsHint'))}</div>`); }
   bindSeg(dlg, 'lg_status', v => $('#lg_accwrap', dlg).classList.toggle('hide', v !== 'acc'));
+  bindDpjp(dlg, 'lg_dpjp');
   $('#lg_dept', dlg).addEventListener('change', e => { $('#lg_req', dlg).innerHTML = reqOpts(e.target.value); });
   $('#lg_pt', dlg).addEventListener('change', e => { const p = patients().find(x => x.name === e.target.value); if (p && !val('lg_rm', dlg)) $('#lg_rm', dlg).value = p.rm || ''; });
   $('#lg_del', dlg)?.addEventListener('click', async () => { if (await ask(t('confirmDelete'), { ok: t('delete'), danger: true })) { del('logs', l.id); closeModal(); } });
@@ -297,6 +297,25 @@ function apptMenu(id) {
 }
 
 /* ---------- visit ---------- */
+/* DPJP: pick one already used in the logbook, or type a new one (it joins the list once saved).
+   The text box #id always holds the value, so saving reads it as before. */
+function dpjpField(id, cur) {
+  const names = [...new Set(logs().map(x => x.dpjp).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const isNew = !names.length || (!!cur && !names.includes(cur));
+  const sel = isNew ? '__new' : cur || '';
+  return fld(t('supervisor'), `<select id="${id}_sel">${opt('', t('dpjpPick'), sel)}${names.map(n => opt(n, n, sel)).join('')}${opt('__new', t('dpjpNew'), sel)}</select>
+    ${inp(id, cur || '', `placeholder="drg. …, Sp.…" aria-label="${esc(t('dpjpNew'))}" class="${isNew ? '' : 'hide'}" style="margin-top:8px"`)}`, 'full');
+}
+function bindDpjp(dlg, id) {
+  const sel = $('#' + id + '_sel', dlg), box = $('#' + id, dlg);
+  sel.addEventListener('change', () => {
+    const fresh = sel.value === '__new';
+    box.classList.toggle('hide', !fresh);
+    box.value = fresh ? '' : sel.value;
+    if (fresh) box.focus();
+  });
+}
+
 FORMS.visit = function formVisit(args = {}) {
   const p = ptOf(args.pt);
   if (!p) return;
@@ -314,12 +333,12 @@ FORMS.visit = function formVisit(args = {}) {
       ${ex ? '' : `<div class="full card flat stack"><label class="check"><input type="checkbox" id="vs_log" ${ap && ap.reqId ? 'checked' : ''}>${esc(t('alsoLog'))}</label>
         <div class="fgrid">${fld(t('requirement'), `<select id="vs_req">${opt('', '-', '')}${ds.map(d => `<optgroup label="${esc(d.name)}">${(d.reqs || []).map(r => opt(r.id, r.name, ap?.reqId || '')).join('')}</optgroup>`).join('')}</select>`)}
         ${fld(t('status'), `<select id="vs_st">${STATUS.map(s => opt(s, stLabel(s), 'pending')).join('')}</select>`)}
-        ${fld(t('supervisor'), inp('vs_dpjp', '', `list="dpjpList2" placeholder="drg. …"`), 'full')}</div>
-        <datalist id="dpjpList2">${[...new Set(logs().map(x => x.dpjp).filter(Boolean))].map(d => `<option value="${esc(d)}">`).join('')}</datalist></div>`}
+        ${dpjpField('vs_dpjp', '')}</div></div>`}
     </div>`,
     foot: `${ex ? `<button class="btn danger" type="button" id="vs_del">${ic('trash', 'sm')}${esc(t('delete'))}</button>` : ''}<button class="btn" type="button" id="vs_save">${esc(t('save'))}</button>`,
   });
   bindSeg(dlg, 'vs_att');
+  if (!ex) bindDpjp(dlg, 'vs_dpjp');
   $('#vs_del', dlg)?.addEventListener('click', async () => {
     if (!(await ask(t('confirmDelete'), { ok: t('delete'), danger: true }))) return;
     const x = clone(ptOf(p.id)); x.visits = (x.visits || []).filter(y => y.id !== v.id); put('patients', x); closeModal();
