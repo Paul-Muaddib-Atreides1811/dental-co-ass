@@ -494,5 +494,6 @@ html:has(#modal.open),html:has(#modal.open) body{overflow:hidden}
 .verbtn:hover{background:var(--card2);color:var(--ink)}
 .clog{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .clog p{margin:4px 0 0;color:var(--muted)}
-#splash .sp-skip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));border:0;background:none;padding:12px 14px;font:600 13px/1 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8a84a3;opacity:.55;cursor:pointer;border-radius:10px;transition:opacity .2s}
-#splash .sp-skip:hover,#splash .sp-skip:focus-visible{opacity:1}
+#splash{cursor:pointer}
+#splash .sp-skip{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:500 12.5px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8a84a3;opacity:0;pointer-events:none;animation:sp-hint .8s 1s ease both}
+@keyframes sp-hint{to{opacity:.6}}

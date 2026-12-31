@@ -6,7 +6,7 @@
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* old browser */ }
   var t0 = Date.now(), minMs = reduce ? 1200 : 4600, ready = false, gone = false;
-  try { if (/^en/i.test(localStorage.getItem('koasgigi:lang') || navigator.language || '')) { document.getElementById('splashmsg').textContent = 'Loading…'; document.getElementById('splashskip').textContent = 'Skip'; } } catch (e) { /* default text */ }
+  try { if (/^en/i.test(localStorage.getItem('koasgigi:lang') || navigator.language || '')) { document.getElementById('splashmsg').textContent = 'Loading…'; document.getElementById('splashskip').textContent = 'Tap to skip'; } } catch (e) { /* default text */ }
   function hide() {
     if (gone || !sp) return;
     gone = true;
@@ -20,7 +20,9 @@
   };
   if (sp) {
     // Skip: close now if the app is ready, otherwise as soon as it is
-    document.getElementById('splashskip').addEventListener('click', function () { minMs = 0; if (ready) hide(); });
+    var skip = function () { minMs = 0; if (ready) hide(); };
+    sp.addEventListener('click', skip);
+    document.addEventListener('keydown', function k(e) { if (gone) return document.removeEventListener('keydown', k); if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') skip(); });
     setTimeout(function () { if (!ready && sp) sp.classList.add('wait'); }, 5200);
     // never trap anyone behind the opening screen
     setTimeout(function () { window.splashReady(); }, 20000);
