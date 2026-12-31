@@ -12,12 +12,24 @@ const NAV = [
   { r: 'prefs', i: 'sliders', k: 'navPrefs' },
 ];
 const MORE = ['notes', 'library', 'tools', 'prefs'];
+/* update log, newest first: add an entry here with each release */
+const CHANGELOG = [
+  ['1.7', 'Tampilan iPhone & iPad lebih rapi, departemen bisa dilipat, tombol Urungkan setelah hapus, gigi di Beranda menari kalau diketuk', 'Tidier iPhone & iPad layout, collapsible departments, Undo after delete, the home tooth dances when tapped'],
+  ['1.6', 'Pilih DPJP dari daftar, tambah DPJP baru, atau hapus dari daftar', 'Pick a supervisor from a list, add a new one, or remove one from the list'],
+  ['1.5', 'Perbaikan sinkron: lebih hemat, hapus foto ikut tersinkron, impor lebih aman', 'Sync fixes: fewer uploads, deleted photos sync, safer import'],
+  ['1.4', 'Kirim jadwal ke Kalender HP supaya alarm bunyi walau aplikasi tertutup', 'Send appointments to the phone Calendar so alarms ring while the app is closed'],
+  ['1.3', 'Gambar gigi molar baru di Beranda', 'New molar drawing on Home'],
+  ['1.2', 'Export data per pasien (HTML, JSON, teks)', 'Per-patient export (HTML, JSON, text)'],
+  ['1.1', 'Sinkron otomatis terenkripsi antara iPhone dan iPad', 'Encrypted automatic sync between iPhone and iPad'],
+  ['1.0', 'Rilis pertama: logbook, pasien, odontogram, referensi, jadwal, catatan', 'First release: logbook, patients, odontogram, reference, schedule, notes'],
+];
+const verBtn = cls => `<button class="${cls}" type="button" data-act="changelog"><span>${esc(t('whatsNew'))} · v${CHANGELOG[0][0]}</span></button>`;
 
 function renderSide() {
   $('#side').innerHTML = `<div class="brand"><img class="brandimg" src="icons/icon-192.png" alt=""><span>Dental co-ass</span></div>
     ${NAV.map(n => `<button class="nv ${S.route === n.r ? 'on' : ''}" type="button" data-go="${n.r}">${ic(n.i)}${esc(t(n.k))}</button>`).join('')}
     <div class="foot"><button class="langbtn" type="button" data-act="lang">${ic('globe', 'sm')}<span>${S.lang === 'id' ? '<b>ID</b> · EN' : 'ID · <b>EN</b>'}</span></button>
-    <span class="small muted" id="syncst"></span></div>`;
+    <span class="small muted" id="syncst"></span>${verBtn('verbtn')}</div>`;
   syncDot();
 }
 function renderNav() {

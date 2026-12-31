@@ -118,6 +118,7 @@ const ACT = {
   privacy: () => { S.ui.privacy = !S.ui.privacy; render(); },
   reminders: () => remindersPanel(),
   more: () => moreSheet(),
+  changelog: () => openModal({ title: t('whatsNew'), body: `<ol class="clog">${CHANGELOG.map(([v, id, en], i) => `<li><b>v${v}</b>${i ? '' : ` <span class="tag">${esc(t('latest'))}</span>`}<p>${esc(S.lang === 'id' ? id : en)}</p></li>`).join('')}</ol>` }),
   quickAdd: () => quickAdd(),
   newAppt: el => FORMS.appt({ pt: el.dataset.pt || '', date: el.dataset.date || '' }),
   apptMenu: el => apptMenu(el.dataset.id),

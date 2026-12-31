@@ -568,7 +568,7 @@ function quickAdd() {
   });
 }
 function moreSheet() {
-  openModal({ title: t('navMore'), body: `<div class="sheetlist">${NAV.filter(n => MORE.includes(n.r)).map(n => `<button type="button" data-go="${n.r}"><span class="ico">${ic(n.i)}</span><span>${esc(t(n.k))}<small>${esc(t(n.k + 'Sub'))}</small></span></button>`).join('')}</div>` });
+  openModal({ title: t('navMore'), body: `<div class="sheetlist">${NAV.filter(n => MORE.includes(n.r)).map(n => `<button type="button" data-go="${n.r}"><span class="ico">${ic(n.i)}</span><span>${esc(t(n.k))}<small>${esc(t(n.k + 'Sub'))}</small></span></button>`).join('')}</div>${verBtn('verbtn')}` });
 }
 function remindersPanel() {
   const T = today();
