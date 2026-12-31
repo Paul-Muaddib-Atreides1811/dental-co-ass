@@ -138,7 +138,7 @@ const ACT = {
     const m = el.querySelector('.mascot');
     m.classList.remove('dance'); void m.getBoundingClientRect(); // restart the dance on every tap
     m.classList.add('dance');
-    m.addEventListener('animationend', e => { if (e.target.classList.contains('mbody')) m.classList.remove('dance'); }, { once: false });
+    m.onanimationend = e => { if (e.target.classList.contains('mbody')) m.classList.remove('dance'); };
   },
   ptMore: el => {
     const id = el.dataset.id;

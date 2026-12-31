@@ -441,31 +441,51 @@ ol.steps li{padding-left:4px}
 html:has(#modal.open),html:has(#modal.open) body{overflow:hidden}
 .calnudge{align-items:center;flex-wrap:wrap;margin-top:12px}.calnudge>span{flex:1 1 220px}.calnudge .btn{flex:none;margin-left:auto}
 
-/* mascot: tap to dance */
-.mascbtn{flex:none;border:0;background:none;padding:0;margin:0;cursor:pointer;border-radius:24px;align-self:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* mascot: tap to dance (2.2s: wind-up, hop, sway, mid-air spin, squishy landing) */
+.mascbtn{flex:none;border:0;background:none;padding:0;margin:0;cursor:pointer;border-radius:24px;align-self:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.mascbtn:active{transform:scale(.95)}
 .mascbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hero .mascbtn .masc{margin:0}
-.mascot .mbody,.mascot .mshadow,.mascot .mspark{transform-box:fill-box;transform-origin:50% 100%}
-.mascot .mspark{transform-origin:50% 50%}
+.mascot .mbody,.mascot .mshadow{transform-box:fill-box;transform-origin:50% 100%}
+.mascot .mspark,.mascot .mcheek,.mascot .mfloat{transform-box:fill-box;transform-origin:50% 50%}
 @media (prefers-reduced-motion:no-preference){
-  .mascot.dance .mbody{animation:m-dance 1.3s cubic-bezier(.3,.7,.3,1)}
-  .mascot.dance .mshadow{animation:m-shadow 1.3s cubic-bezier(.3,.7,.3,1)}
-  .mascot.dance .mspark{animation:m-spark 1.3s ease-out}
+  .mascot.dance .mbody{animation:m-dance 2.2s cubic-bezier(.45,0,.25,1)}
+  .mascot.dance .mshadow{animation:m-shadow 2.2s cubic-bezier(.45,0,.25,1)}
+  .mascot.dance .meyes{animation:m-out 2.2s ease}
+  .mascot.dance .msmile{animation:m-out 2.2s ease}
+  .mascot.dance .mjoy{animation:m-in 2.2s ease}
+  .mascot.dance .mcheek{animation:m-blush 2.2s ease}
+  .mascot.dance .mspark{animation:m-twinkle 1.1s cubic-bezier(.3,1.4,.5,1) 2}
+  .mascot.dance .mspark.s2{animation-delay:.35s}
+  .mascot.dance .mfloat{animation:m-float 1.3s cubic-bezier(.2,.7,.3,1) both}
+  .mascot.dance .f1{animation-delay:.25s;--dx:-7px}
+  .mascot.dance .f2{animation-delay:.5s;--dx:6px}
+  .mascot.dance .f3{animation-delay:.7s;--dx:4px}
+  .mascot.dance .f4{animation-delay:.9s;--dx:-5px}
 }
-@media (prefers-reduced-motion:reduce){.mascot.dance .mbody{animation:m-pop .4s ease-out}}
+@media (prefers-reduced-motion:reduce){.mascot.dance .mbody{animation:m-pop .5s ease-out}}
 @keyframes m-dance{
   0%{transform:none}
-  10%{transform:scale(1.08,.9)}
-  22%{transform:translateY(-16%) rotate(-12deg)}
-  34%{transform:scale(1.07,.92)}
-  46%{transform:translateY(-16%) rotate(12deg)}
-  58%{transform:scale(1.07,.92)}
-  70%{transform:translateY(-9%) rotate(-7deg)}
-  82%{transform:rotate(4deg)}
+  8%{transform:scale(1.1,.86)}
+  18%{transform:translateY(-17%) scale(.94,1.08) rotate(-3deg)}
+  28%{transform:scale(1.07,.93)}
+  37%{transform:translateX(-3%) rotate(-10deg)}
+  47%{transform:translateX(3%) rotate(10deg)}
+  56%{transform:rotate(-5deg)}
+  63%{transform:scale(1.1,.87)}
+  71%{transform:translateY(-22%) scale(.94,1.07)}
+  76%{transform:translateY(-25%) scale(-.94,1.07)}
+  81%{transform:translateY(-20%) scale(.94,1.06)}
+  89%{transform:scale(1.12,.86)}
+  95%{transform:scale(.97,1.03)}
   100%{transform:none}
 }
-@keyframes m-shadow{0%,10%,34%,58%,100%{transform:none;opacity:1}22%,46%{transform:scaleX(.62);opacity:.5}70%{transform:scaleX(.8);opacity:.75}}
-@keyframes m-spark{0%,100%{transform:none}25%{transform:scale(1.5) rotate(45deg)}50%{transform:scale(.8) rotate(90deg)}75%{transform:scale(1.3) rotate(135deg)}}
+@keyframes m-shadow{0%,28%,56%,100%{transform:none;opacity:1}8%,63%,89%{transform:scaleX(1.12)}18%{transform:scaleX(.65);opacity:.45}37%,47%{transform:scaleX(.92)}71%,76%,81%{transform:scaleX(.58);opacity:.4}}
+@keyframes m-out{0%,4%,92%,100%{opacity:1}8%,88%{opacity:0}}
+@keyframes m-in{0%,4%,92%,100%{opacity:0}8%,88%{opacity:1}}
+@keyframes m-blush{0%,100%{transform:none;opacity:.85}12%,85%{transform:scale(1.25);opacity:1}}
+@keyframes m-twinkle{0%,100%{transform:none}35%{transform:scale(1.6) rotate(60deg)}65%{transform:scale(.75) rotate(100deg)}}
+@keyframes m-float{0%{opacity:0;transform:translateY(4px) scale(.3)}25%{opacity:1;transform:translate(calc(var(--dx)*.3),-6px) scale(1.6)}100%{opacity:0;transform:translate(var(--dx),-32px) scale(1.2) rotate(12deg)}}
 @keyframes m-pop{50%{transform:scale(1.06)}}
 @media (max-width:480px){.tabs{gap:0}.tabs button{padding:10px 5px;font-size:14px}}
 @media (max-width:699px){.odo-tools{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.odo-tools::-webkit-scrollbar{display:none}}

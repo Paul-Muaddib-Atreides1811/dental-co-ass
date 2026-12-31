@@ -123,12 +123,18 @@ function mascot(cls = '') {
   <g class="mbody"><path d="M24 42C22 24 30 14 42 15c7 1 11 5 18 5s11-4 18-5c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4-1-8-2-16-6-20-3-3-7-3-10 0-4 4-5 12-6 20-1 7-6 9-9 4-5-8-6-22-8-34-2-8-7-16-8-28Z" fill="#fff" stroke="#d8cdf7" stroke-width="2" stroke-linejoin="round"/>
   <path d="M78 15c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4 4-20 11-42 13-60 1-12-2-20-6-25Z" fill="#ece6ff"/>
   <path d="M32 31c1-7 6-10 12-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="48" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/><ellipse cx="72" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/>
-  <circle cx="49.6" cy="48" r="1.6" fill="#fff"/><circle cx="73.6" cy="48" r="1.6" fill="#fff"/>
-  <ellipse cx="39" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/><ellipse cx="81" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/>
-  <path d="M54 60q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+  <g class="meyes"><ellipse cx="48" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/><ellipse cx="72" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/>
+  <circle cx="49.6" cy="48" r="1.6" fill="#fff"/><circle cx="73.6" cy="48" r="1.6" fill="#fff"/></g>
+  <g class="mjoy" opacity="0"><path d="M43.5 52q4.5-6.5 9 0M67.5 52q4.5-6.5 9 0" stroke="#2b1f55" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M53 58.5h14q0 9.5-7 9.5t-7-9.5Z" fill="#2b1f55"/><ellipse cx="60" cy="65.4" rx="3.6" ry="2.1" fill="#ff7d9c"/></g>
+  <ellipse class="mcheek" cx="39" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/><ellipse class="mcheek" cx="81" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/>
+  <path class="msmile" d="M54 60q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+  <path class="mfloat f1" d="M26.0 28.9C24.5 26.2 21.5 27.8 23.0 30.0L26.0 33.0L29.0 30.0C30.5 27.8 27.5 26.2 26.0 28.9Z" fill="#ff9fb8" opacity="0"/>
+  <path class="mfloat f2" d="M92.0 39.1C90.8 37.0 88.4 38.2 89.6 40.0L92.0 42.4L94.4 40.0C95.6 38.2 93.2 37.0 92.0 39.1Z" fill="#fff" opacity="0"/>
+  <g class="mfloat f3" opacity="0" fill="#ffd23f"><ellipse cx="84" cy="30" rx="3" ry="2.3" transform="rotate(-20 84 30)"/><path d="M86.6 29.4V19l5 1.6v3l-3.4-1v6.8Z"/></g>
+  <path class="mfloat f4" d="M34.0 21.2C33.0 19.5 31.0 20.5 32.0 22.0L34.0 24.0L36.0 22.0C37.0 20.5 35.0 19.5 34.0 21.2Z" fill="#ffd23f" opacity="0"/>
   <path class="mspark" d="M104 12l2.6 6.4L113 21l-6.4 2.6L104 30l-2.6-6.4L95 21l6.4-2.6Z" fill="#ffd23f"/>
-  <path class="mspark" d="M12 46l1.6 3.9 3.9 1.6-3.9 1.6L12 57l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
+  <path class="mspark s2" d="M12 46l1.6 3.9 3.9 1.6-3.9 1.6L12 57l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
 </svg>`;
 }
 
