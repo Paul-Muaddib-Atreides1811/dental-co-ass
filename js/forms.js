@@ -39,7 +39,7 @@ FORMS.log = function formLog(args = {}) {
   bindDpjp(dlg, 'lg_dpjp');
   $('#lg_dept', dlg).addEventListener('change', e => { $('#lg_req', dlg).innerHTML = reqOpts(e.target.value); });
   $('#lg_pt', dlg).addEventListener('change', e => { const p = patients().find(x => x.name === e.target.value); if (p && !val('lg_rm', dlg)) $('#lg_rm', dlg).value = p.rm || ''; });
-  $('#lg_del', dlg)?.addEventListener('click', async () => { if (await ask(t('confirmDelete'), { ok: t('delete'), danger: true })) { del('logs', l.id); closeModal(); } });
+  $('#lg_del', dlg)?.addEventListener('click', () => { closeModal(); delUndo('logs', l.id); });
   $('#lg_save', dlg).addEventListener('click', () => {
     const reqId = val('lg_req', dlg);
     if (!reqId) { toast(t('pickReq')); return; }
@@ -222,7 +222,7 @@ FORMS.appt = function formAppt(args = {}) {
   $('#ap_pt', dlg).addEventListener('change', e => $('#ap_neww', dlg).classList.toggle('hide', e.target.value !== '__new'));
   $('#ap_req', dlg).addEventListener('change', e => { if (!val('ap_proc', dlg) && e.target.value) $('#ap_proc', dlg).value = reqName(e.target.value); });
   $('#ap_bring', dlg).addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b; bring.has(k) ? bring.delete(k) : bring.add(k); b.classList.toggle('on', bring.has(k)); });
-  $('#ap_del', dlg)?.addEventListener('click', async () => { if (await ask(t('confirmDelete'), { ok: t('delete'), danger: true })) { del('appts', a.id); closeModal(); } });
+  $('#ap_del', dlg)?.addEventListener('click', () => { closeModal(); delUndo('appts', a.id); });
   $('#ap_save', dlg).addEventListener('click', () => {
     const type = segVal(dlg, 'ap_type');
     let pid = val('ap_pt', dlg);
@@ -354,9 +354,8 @@ FORMS.visit = function formVisit(args = {}) {
   });
   bindSeg(dlg, 'vs_att');
   if (!ex) bindDpjp(dlg, 'vs_dpjp');
-  $('#vs_del', dlg)?.addEventListener('click', async () => {
-    if (!(await ask(t('confirmDelete'), { ok: t('delete'), danger: true }))) return;
-    const x = clone(ptOf(p.id)); x.visits = (x.visits || []).filter(y => y.id !== v.id); put('patients', x); closeModal();
+  $('#vs_del', dlg)?.addEventListener('click', () => {
+    const before = ptOf(p.id), x = clone(before); x.visits = (x.visits || []).filter(y => y.id !== v.id); closeModal(); putUndo('patients', before, x);
   });
   $('#vs_save', dlg).addEventListener('click', () => {
     Object.assign(v, { date: val('vs_date', dlg) || today(), tooth: val('vs_tooth', dlg), did: val('vs_did', dlg), next: val('vs_next', dlg), att: segVal(dlg, 'vs_att') });
@@ -394,7 +393,7 @@ FORMS.note = function formNote(args = {}) {
     foot: `${ex ? `<button class="btn danger" type="button" id="nt_del">${ic('trash', 'sm')}${esc(t('delete'))}</button>` : ''}<button class="btn" type="button" id="nt_save">${esc(t('save'))}</button>`,
   });
   $('#nt_col', dlg).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; n.color = b.dataset.c; $$('.sw', dlg).forEach(x => x.classList.toggle('on', x === b)); });
-  $('#nt_del', dlg)?.addEventListener('click', async () => { if (await ask(t('confirmDelete'), { ok: t('delete'), danger: true })) { del('notes', n.id); closeModal(); } });
+  $('#nt_del', dlg)?.addEventListener('click', () => { closeModal(); delUndo('notes', n.id); });
   $('#nt_save', dlg).addEventListener('click', () => {
     Object.assign(n, { title: val('nt_title', dlg), cat: val('nt_cat', dlg), pin: val('nt_pin', dlg), body: $('#nt_body', dlg).value });
     if (!n.title && !n.body.trim()) { closeModal(); return; }

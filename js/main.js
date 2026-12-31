@@ -68,7 +68,7 @@ function renderOnb(keepVals) {
   S.screen = 'onb';
   S.obTpl = prev.tpl;
   $('#root').innerHTML = `<div class="onb">
-    <section class="hero"><div class="hi"><div><h1>${esc(t('welcome'))}</h1><p class="sub">${esc(t('welcomeSub'))}</p></div>${mascot('masc')}</div></section>
+    <section class="hero"><div class="hi"><div><h1>${esc(t('welcome'))}</h1><p class="sub">${esc(t('welcomeSub'))}</p></div><button class="mascbtn" type="button" data-act="dance" aria-label="${esc(t('danceLabel'))}">${mascot('masc')}</button></div></section>
     <div class="card stack">
       ${segHtml('ob_lang', [['id', 'Bahasa Indonesia'], ['en', 'English']], S.lang)}
       ${fld(t('yourName'), inp('ob_name', prev.n, `placeholder="${esc(t('namePh'))}" autocomplete="name"`))}
@@ -132,12 +132,23 @@ const ACT = {
   newDept: () => FORMS.dept({}),
   editDept: el => FORMS.dept({ id: el.dataset.id }),
   useTpl: () => { createDepts(true); scheduleRender(); },
-  toggleDept: el => { S.ui.collapsed[el.dataset.id] = !S.ui.collapsed[el.dataset.id]; render(); },
+  toggleDept: el => { S.ui.collapsed[el.dataset.id] = S.ui.collapsed[el.dataset.id] === false; render(); },
+  dance: el => {
+    const m = el.querySelector('.mascot');
+    m.classList.remove('dance'); void m.getBoundingClientRect(); // restart the dance on every tap
+    m.classList.add('dance');
+    m.addEventListener('animationend', e => { if (e.target.classList.contains('mbody')) m.classList.remove('dance'); }, { once: false });
+  },
+  ptMore: el => {
+    const id = el.dataset.id;
+    const row = (act, attr, icon, label) => `<button type="button" data-act="${act}" ${attr}="${esc(id)}"><span class="ico">${ic(icon)}</span><span>${esc(label)}</span></button>`;
+    openModal({ title: t('more'), body: `<div class="sheetlist">${row('newVisit', 'data-pt', 'clip', t('logVisit'))}${row('newLog', 'data-pt', 'checks', t('toLogbook'))}${row('ptExport', 'data-id', 'download', t('exportBtn'))}${row('editPt', 'data-id', 'edit', t('edit'))}</div>` });
+  },
   logStatus: el => { S.ui.logStatus = el.dataset.v; render(); },
   recapCsv: () => saveFile(`rekap-logbook-${today()}.csv`, csvOf(recapTable()), 'text/csv'),
   recapCopy: () => copyText(tsvOf(recapTable())),
   newPt: () => FORMS.patient({}),
-  openPt: el => { S.ui.patientId = el.dataset.id; S.ui.ptTab = 'sum'; render(); if (!matchMedia('(min-width:1100px)').matches) window.scrollTo(0, 0); },
+  openPt: el => { S.ui.patientId = el.dataset.id; S.ui.ptTab = 'sum'; render(); if (!matchMedia(SPLIT_MQ).matches) window.scrollTo(0, 0); },
   closePt: () => { S.ui.patientId = null; render(); },
   editPt: el => FORMS.patient({ id: el.dataset.id }),
   ptStatus: el => { S.ui.ptStatus = el.dataset.v; render(); },
@@ -159,10 +170,9 @@ const ACT = {
     [p.plan[i - 1], p.plan[i]] = [p.plan[i], p.plan[i - 1]];
     put('patients', p);
   },
-  planDel: async el => {
-    if (!(await ask(t('confirmDelete'), { ok: t('delete'), danger: true }))) return;
-    const p = clone(ptOf(S.ui.patientId)); if (!p) return;
-    p.plan.splice(+el.dataset.i, 1); put('patients', p);
+  planDel: el => {
+    const before = ptOf(S.ui.patientId); if (!before) return;
+    const p = clone(before); p.plan.splice(+el.dataset.i, 1); putUndo('patients', before, p);
   },
   planAdd: () => {
     const proc = val('pl_proc');
@@ -252,7 +262,7 @@ document.addEventListener('change', e => {
   else if (S.route === 'tools' && el.closest('#view') && (el.type === 'checkbox' || el.tagName === 'SELECT')) updateTool(id);
 });
 window.addEventListener('hashchange', () => { const r = routeFromHash(); if (r && r !== S.route) go(r); });
-matchMedia('(min-width:1100px)').addEventListener?.('change', () => { if (S.route === 'patients') render(); });
+matchMedia(SPLIT_MQ).addEventListener?.('change', () => { if (S.route === 'patients') render(); });
 addEventListener('claude:export', e => {
   try {
     if (S.route === 'progress' && S.ui.reqTab === 'logbook') {

@@ -43,7 +43,7 @@ svg{flex:none}
 .ic.sm{width:16px;height:16px}
 .ic.lg{width:24px;height:24px}
 .muted{color:var(--muted)}
-.small{font-size:13px}
+.small{font-size:13.5px}
 .hide{display:none!important}
 .row{display:flex;align-items:center;gap:8px}
 .row.wrap{flex-wrap:wrap}
@@ -106,7 +106,7 @@ svg{flex:none}
 .link{border:0;background:none;color:var(--pri);font-weight:700;cursor:pointer;padding:6px 2px;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;background:var(--card2);color:var(--ink);white-space:nowrap;border:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips.scroll{flex-wrap:nowrap;padding-bottom:4px}
+.chips.scroll{flex-wrap:nowrap;padding-bottom:4px;overflow-x:auto;scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}
 button.chip{min-height:36px;padding:0 14px;cursor:pointer;border:1.5px solid var(--line);background:var(--card)}
 button.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;border:0;cursor:default}
@@ -176,6 +176,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box
 .dhead h3{font-size:17px}
 .dhead .pct{margin-left:auto;font-size:22px;font-weight:800;text-align:right;line-height:1}
 .dhead .pct small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
+.dhead .chev{flex:none;color:var(--muted);display:grid;transition:transform .2s cubic-bezier(.2,.8,.2,1)}.dhead .chev.up{transform:rotate(180deg)}
+.dsum{margin:0;padding:8px 16px 14px;color:var(--muted)}
 .dcard .bar{margin:0 16px 14px}
 .reqs{border-top:1px solid var(--line);padding:6px 8px 10px}
 .req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 8px;border-radius:12px;align-items:center}
@@ -212,6 +214,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box
 
 /* patients */
 .pgrid{display:grid;gap:16px}
+@media (min-width:760px){.pgrid.split{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}.pgrid.split #pdetail{position:sticky;top:76px}}
 @media (min-width:1100px){.pgrid.split{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.pgrid.split #pdetail{position:sticky;top:76px}}
 .pcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .pcard.on{box-shadow:0 0 0 2px var(--pri),var(--shadow)}
@@ -220,7 +223,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pri-soft);color:var(--pri)}
 .tag.c{background:var(--card2);color:var(--muted)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;border-bottom:1px solid var(--line);margin:14px 0}
-.tabs button{flex:none;border:0;background:none;padding:10px 12px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-size:14.5px}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:10px 8px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-size:14.5px}
 .tabs button.on{color:var(--pri);border-color:var(--pri)}
 .last{background:var(--pri-soft);border-radius:16px;padding:14px;display:grid;gap:4px}
 .last b{color:var(--pri)}
@@ -244,13 +247,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box
 .rel.bad{background:var(--bad-soft);color:var(--bad)}
 
 /* odontogram */
-.odo-tools{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.odo-tools{display:flex;flex-wrap:wrap;gap:8px;padding:4px 2px 8px}
 .tool{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:40px;padding:0 12px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .tool.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
 .tool i{width:16px;height:16px;border-radius:5px;display:inline-block;border:1.5px solid rgb(0 0 0/.15)}
 .tool code{font:700 12px ui-monospace,monospace;opacity:.7}
 .odo-wrap{overflow-x:auto;background:var(--card);border-radius:18px;padding:12px;border:1px solid var(--line)}
-.odo{display:block;width:100%;min-width:560px;height:auto;user-select:none;-webkit-user-select:none}
+.odo{display:block;width:100%;min-width:760px;height:auto;user-select:none;-webkit-user-select:none}
 .odo .sf{stroke:var(--ink);stroke-width:1;fill:var(--card);cursor:pointer;stroke-opacity:.55}
 .odo .sf:hover{fill:var(--pri-soft)}
 .odo .num{font:700 11px "Plus Jakarta Sans",sans-serif;fill:var(--muted);text-anchor:middle}
@@ -394,7 +397,7 @@ table.t th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--
 }
 @media print{#side,#nav,#fab,#top{display:none!important}}
 /* horizontally scrolling rows keep their items at natural width */
-.odo-tools>*,.tabs>*,.chips.scroll>*{flex:none}
+.odo-tools>*,.chips.scroll>*{flex:none}
 #splash .tooth{transform-box:view-box;transform-origin:772px 655px;animation:sp-toothPop .95s .10s both}
 #splash .ltr{transform-box:fill-box;transform-origin:50% 100%;animation:sp-bump .8s both}
 #splash .eye{transform-box:fill-box;transform-origin:center;animation:sp-blink 5s 4.3s infinite}
@@ -437,3 +440,32 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:8px}
 ol.steps li{padding-left:4px}
 html:has(#modal.open),html:has(#modal.open) body{overflow:hidden}
 .calnudge{align-items:center;flex-wrap:wrap;margin-top:12px}.calnudge>span{flex:1 1 220px}.calnudge .btn{flex:none;margin-left:auto}
+
+/* mascot: tap to dance */
+.mascbtn{flex:none;border:0;background:none;padding:0;margin:0;cursor:pointer;border-radius:24px;align-self:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mascbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hero .mascbtn .masc{margin:0}
+.mascot .mbody,.mascot .mshadow,.mascot .mspark{transform-box:fill-box;transform-origin:50% 100%}
+.mascot .mspark{transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){
+  .mascot.dance .mbody{animation:m-dance 1.3s cubic-bezier(.3,.7,.3,1)}
+  .mascot.dance .mshadow{animation:m-shadow 1.3s cubic-bezier(.3,.7,.3,1)}
+  .mascot.dance .mspark{animation:m-spark 1.3s ease-out}
+}
+@media (prefers-reduced-motion:reduce){.mascot.dance .mbody{animation:m-pop .4s ease-out}}
+@keyframes m-dance{
+  0%{transform:none}
+  10%{transform:scale(1.08,.9)}
+  22%{transform:translateY(-16%) rotate(-12deg)}
+  34%{transform:scale(1.07,.92)}
+  46%{transform:translateY(-16%) rotate(12deg)}
+  58%{transform:scale(1.07,.92)}
+  70%{transform:translateY(-9%) rotate(-7deg)}
+  82%{transform:rotate(4deg)}
+  100%{transform:none}
+}
+@keyframes m-shadow{0%,10%,34%,58%,100%{transform:none;opacity:1}22%,46%{transform:scaleX(.62);opacity:.5}70%{transform:scaleX(.8);opacity:.75}}
+@keyframes m-spark{0%,100%{transform:none}25%{transform:scale(1.5) rotate(45deg)}50%{transform:scale(.8) rotate(90deg)}75%{transform:scale(1.3) rotate(135deg)}}
+@keyframes m-pop{50%{transform:scale(1.06)}}
+@media (max-width:480px){.tabs{gap:0}.tabs button{padding:10px 5px;font-size:14px}}
+@media (max-width:699px){.odo-tools{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.odo-tools::-webkit-scrollbar{display:none}}

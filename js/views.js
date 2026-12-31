@@ -36,8 +36,7 @@ function renderTop() {
   const rc = remindCount();
   $('#top').innerHTML = `<div class="ttl"><span class="logo"><img class="brandimg" src="icons/icon-192.png" alt=""></span><span>${esc(S.route === 'home' ? 'Dental co-ass' : t(n ? n.k : 'navHome'))}</span></div>
     ${showEye ? `<button class="iconbtn" type="button" data-act="privacy" aria-pressed="${S.ui.privacy}" aria-label="${esc(t('privacyMode'))}" title="${esc(t('privacyMode'))}">${ic(S.ui.privacy ? 'eyeoff' : 'eye')}</button>` : ''}
-    <button class="iconbtn" type="button" data-act="reminders" aria-label="${esc(t('reminders'))}">${ic('bell')}${rc ? `<span class="dot">${rc}</span>` : ''}</button>
-    <button class="langbtn" type="button" data-act="lang" aria-label="${esc(t('language'))}">${S.lang === 'id' ? '<b>ID</b>/EN' : 'ID/<b>EN</b>'}</button>`;
+    <button class="iconbtn" type="button" data-act="reminders" aria-label="${esc(t('reminders'))}">${ic('bell')}${rc ? `<span class="dot">${rc}</span>` : ''}</button>`;
 }
 
 /* ---------------- HOME ---------------- */
@@ -76,7 +75,7 @@ function vHome() {
   const ds = depts();
   return `
   <section class="hero">
-    <div class="hi"><div><p class="sub" style="margin:0 0 4px">${esc(fmtLong(T))}</p><h1>${esc(t('hello', { name: first || 'Koas' }))}</h1><p class="sub">${esc(pr.inst || t('heroSub'))}</p></div>${mascot('masc')}</div>
+    <div class="hi"><div><p class="sub" style="margin:0 0 4px">${esc(fmtLong(T))}</p><h1>${esc(t('hello', { name: first || 'Koas' }))}</h1><p class="sub">${esc(pr.inst || t('heroSub'))}</p></div><button class="mascbtn" type="button" data-act="dance" aria-label="${esc(t('danceLabel'))}">${mascot('masc')}</button></div>
     <div class="bubble">${esc(smartTip())}</div>
     <div class="stats">
       <button class="stat a" type="button" data-go="progress" style="border:0;cursor:pointer"><b>${st.pct}%</b><span>${esc(t('statAcc', { a: st.capA, t: st.target }))}</span></button>
@@ -87,8 +86,6 @@ function vHome() {
   ${hasSample() ? `<div class="banner"><span>${esc(t('sampleBanner'))}</span><button class="link" type="button" data-act="clearSample">${esc(t('removeSample'))}</button></div>` : ''}
   ${typeof calNudge === 'function' ? calNudge() : ''}
   ${Store.mode === 'local' && Store.note ? `<div class="banner"><span>${esc(t('localBanner'))}</span></div>` : ''}
-  ${ds.length ? `<div class="sec"><div class="sec-h"><h2>${esc(t('deptProgress'))}</h2><button class="link" type="button" data-go="progress">${esc(t('seeAll'))}</button></div>
-  <div class="mini-depts">${ds.map((d, i) => { const s = deptStats(d); return `<button class="mini" type="button" data-act="openDept" data-id="${d.id}" style="background:${tintOf(d.color)}">${blob(i, d.color, moodOf(s.pct))}<b>${esc(d.name)}</b><span class="pc">${s.pct}%</span>${barHtml(s.capA, 0, 0, s.target, 'thin')}<span class="small" style="opacity:.75;font-weight:600">${s.capA}/${s.target} ACC${s.p ? ' · ' + s.p + ' ' + esc(t('waitShort')) : ''}</span></button>`; }).join('')}</div></div>` : `<div class="sec card empty">${blob(0, 'violet')}<p>${esc(t('noDepts'))}</p><button class="btn" type="button" data-go="progress">${esc(t('setupDepts'))}</button></div>`}
   <div class="grid2 sec">
     <div class="stack">
       <div class="card"><div class="sec-h"><h2>${esc(t('todaySchedule'))}</h2><button class="btn ghost sm" type="button" data-act="newAppt">${ic('plus', 'sm')}${esc(t('add'))}</button></div>
@@ -104,7 +101,9 @@ function vHome() {
         ${pendOld.length ? `<div class="list">${pendOld.map(logItem).join('')}</div>` : `<p class="muted small">${esc(t('noPending'))}</p>`}</div>
       ${pins.length ? `<div class="card"><div class="sec-h"><h2>${esc(t('pinnedNotes'))}</h2><button class="link" type="button" data-go="notes">${esc(t('seeAll'))}</button></div>${pins.map(n => `<button class="note" type="button" data-act="openNote" data-id="${n.id}" style="background:${tintOf(n.color)}"><h3>${esc(n.title || t('untitled'))}</h3><p>${esc(previewBody(n.body))}</p></button>`).join('')}</div>` : ''}
     </div>
-  </div>`;
+  </div>
+  ${ds.length ? `<div class="sec"><div class="sec-h"><h2>${esc(t('deptProgress'))}</h2><button class="link" type="button" data-go="progress">${esc(t('seeAll'))}</button></div>
+  <div class="mini-depts">${ds.map((d, i) => { const s = deptStats(d); return `<button class="mini" type="button" data-act="openDept" data-id="${d.id}" style="background:${tintOf(d.color)}">${blob(i, d.color, moodOf(s.pct))}<b>${esc(d.name)}</b><span class="pc">${s.pct}%</span>${barHtml(s.capA, 0, 0, s.target, 'thin')}<span class="small" style="opacity:.75;font-weight:600">${s.capA}/${s.target} ACC${s.p ? ' · ' + s.p + ' ' + esc(t('waitShort')) : ''}</span></button>`; }).join('')}</div></div>` : `<div class="sec card empty">${blob(0, 'violet')}<p>${esc(t('noDepts'))}</p><button class="btn" type="button" data-go="progress">${esc(t('setupDepts'))}</button></div>`}`;
 }
 const previewBody = b => String(b || '').replace(/^- \[x\] /gim, '☑ ').replace(/^- \[ \] /gim, '☐ ');
 
@@ -140,14 +139,17 @@ function progressBody() {
 }
 function deptCard(d, i) {
   const s = deptStats(d);
-  const col = !!S.ui.collapsed[d.id];
+  const col = S.ui.collapsed[d.id] !== false; // collapsed until opened: the full list is long
+  const left = (d.reqs || []).filter(r => !reqStats(r).done).length;
   return `<article class="dcard" id="dept-${d.id}">
     <div class="dhead" role="button" tabindex="0" data-act="toggleDept" data-id="${d.id}" aria-expanded="${!col}">
       ${blob(i, d.color, moodOf(s.pct))}
       <div><h3>${esc(d.name)}</h3><p class="small muted">${esc(t('reqCount', { n: (d.reqs || []).length }))}</p></div>
       <div class="pct" style="color:${s.pct >= 100 ? 'var(--acc)' : 'inherit'}">${s.pct}%<small>${s.capA}/${s.target} ACC</small></div>
+      <span class="chev${col ? '' : ' up'}" aria-hidden="true">${ic('down', 'sm')}</span>
     </div>
     ${barHtml(s.capA, s.p, s.d, s.target)}
+    ${col ? `<p class="small dsum">${esc(left ? t('deptLeft', { n: left }) : t('reqDone'))}${s.p ? ' · ' + esc(s.p + ' ' + t('st_pending').toLowerCase()) : ''}</p>` : ''}
     ${col ? '' : `<div class="reqs">${(d.reqs || []).map(r => reqRow(d, r)).join('') || `<p class="muted small" style="padding:8px">${esc(t('noReqs'))}</p>`}
       <div class="row between" style="padding:6px 8px 0"><button class="link" type="button" data-act="editDept" data-id="${d.id}">${ic('edit', 'sm')} ${esc(t('editDept'))}</button></div></div>`}
   </article>`;
@@ -239,11 +241,11 @@ function ptCard(p) {
   const nx = nextAppt(p.id);
   const [rc, rl] = reliability(p);
   const a = age(p);
-  const alert = (p.med?.cond || []).length || p.med?.allergy;
+  const alert = [p.med?.allergy ? t('allergy') : '', ...(p.med?.cond || []).map(c => t('cond_' + c))].filter(Boolean);
   return `<div class="item pcard ${S.ui.patientId === p.id ? 'on' : ''}" role="button" tabindex="0" data-act="openPt" data-id="${p.id}">
     <div class="av" style="background:${avColor(p.name)}">${esc(initials(p.name))}</div>
     <div class="stack" style="gap:4px">
-      <div class="row wrap" style="gap:6px"><span class="t pname">${esc(p.name)}</span>${alert ? `<span class="rel bad" title="${esc(t('medAlert'))}">${ic('alert', 'sm')}</span>` : ''}<span class="rel ${rc}">${esc(rl)}</span></div>
+      <div class="row wrap" style="gap:6px"><span class="t pname">${esc(p.name)}</span>${alert.length ? `<span class="rel bad" title="${esc(t('medAlert'))}">${ic('alert', 'sm')}${esc(alert[0])}${alert.length > 1 ? ' +' + (alert.length - 1) : ''}</span>` : ''}<span class="rel ${rc}">${esc(rl)}</span></div>
       <div class="s">${esc([p.sex === 'L' ? t('male') : p.sex === 'P' ? t('female') : '', a != null ? t('ageY', { n: a }) : '', p.rm ? 'RM ' + p.rm : ''].filter(Boolean).join(' · '))}</div>
       ${(p.tags || []).length ? `<div class="tags">${p.tags.slice(0, 3).map(g => `<span class="tag ${g.startsWith('r:') ? '' : 'c'}">${esc(tagLabel(g))}</span>`).join('')}${p.tags.length > 3 ? `<span class="tag c">+${p.tags.length - 3}</span>` : ''}</div>` : ''}
       ${nx ? `<div class="s" style="color:var(--pri);font-weight:700">${ic('clock', 'sm')} ${esc(relDay(nx.date))} ${esc(nx.time || '')}</div>` : ''}
@@ -252,7 +254,7 @@ function ptCard(p) {
   </div>`;
 }
 function vPatients() {
-  const wide = matchMedia('(min-width:1100px)').matches;
+  const wide = matchMedia(SPLIT_MQ).matches;
   const sel = S.ui.patientId && ptOf(S.ui.patientId);
   if (sel && !wide) return ptDetail(sel, true);
   const ps = filteredPatients();
@@ -260,7 +262,7 @@ function vPatients() {
   patients().forEach(p => { counts[p.status] = (counts[p.status] || 0) + 1; });
   const list = `<div class="stack">
     <div class="row" style="gap:10px"><div class="search grow">${ic('search')}<input type="search" id="ptq" value="${esc(S.ui.ptQ)}" placeholder="${esc(t('searchPt'))}"></div><button class="btn" type="button" data-act="newPt">${ic('plus', 'sm')}<span>${esc(t('add'))}</span></button></div>
-    <div class="chips">${[['', t('all')], ['active', t('ps_active')], ['backup', t('ps_backup')], ['done', t('ps_done')]].map(([v, l]) => `<button type="button" class="chip ${S.ui.ptStatus === v ? 'on' : ''}" data-act="ptStatus" data-v="${v}">${esc(l)} <span style="opacity:.7">${counts[v] || 0}</span></button>`).join('')}</div>
+    <div class="chips scroll">${[['', t('all')], ['active', t('ps_active')], ['backup', t('ps_backup')], ['done', t('ps_done')]].map(([v, l]) => `<button type="button" class="chip ${S.ui.ptStatus === v ? 'on' : ''}" data-act="ptStatus" data-v="${v}">${esc(l)} <span style="opacity:.7">${counts[v] || 0}</span></button>`).join('')}</div>
     <label class="f"><span>${esc(t('needCase'))}</span><select id="pttag">${opt('', t('anyCase'), S.ui.ptTag)}${allTags().map(([k, l]) => opt(k, l, S.ui.ptTag)).join('')}</select></label>
     ${S.ui.ptTag ? `<div class="alert info">${ic('search', 'sm')}<span>${esc(t('caseFilterOn', { n: ps.length, c: tagLabel(S.ui.ptTag) }))}</span></div>` : ''}
     <div class="list">${ps.length ? ps.map(ptCard).join('') : `<div class="card empty">${ic('users', 'lg')}<p>${esc(patients().length ? t('noMatch') : t('noPatients'))}</p></div>`}</div>
@@ -276,7 +278,7 @@ function ptDetail(p, mobile) {
   const alerts = [];
   if (med.allergy) alerts.push(`${t('allergy')}: ${med.allergy}`);
   if (conds.length) alerts.push(conds.join(', '));
-  const tabs = [['sum', t('tabSummary')], ['odo', t('odontogram')], ['plan', t('tabPlan')], ['visits', t('tabVisits')], ['photos', t('tabPhotos')]];
+  const tabs = [['sum', t('tabSummary')], ['odo', t('tabTeeth')], ['plan', t('tabPlanShort')], ['visits', t('tabVisits')], ['photos', t('tabPhotos')]];
   let body = '';
   if (tab === 'odo') body = odoBlock({ id: 'pt', get: () => ptOf(p.id)?.odo || {}, save: o => { const x = clone(ptOf(p.id)); x.odo = o; put('patients', x); }, mode: p.odoMode || 'perm', setMode: m => { const x = clone(ptOf(p.id)); x.odoMode = m; put('patients', x); } });
   else if (tab === 'plan') body = planTab(p);
@@ -294,9 +296,7 @@ function ptDetail(p, mobile) {
     <div class="row wrap" style="margin-top:12px">
       <button class="btn wa sm" type="button" data-act="waSheet" data-id="${p.id}">${ic('wa', 'sm')}WhatsApp</button>
       <button class="btn ghost sm" type="button" data-act="newAppt" data-pt="${p.id}">${ic('cal', 'sm')}${esc(t('schedule'))}</button>
-      <button class="btn ghost sm" type="button" data-act="newVisit" data-pt="${p.id}">${ic('clip', 'sm')}${esc(t('logVisit'))}</button>
-      <button class="btn ghost sm" type="button" data-act="newLog" data-pt="${p.id}">${ic('checks', 'sm')}${esc(t('toLogbook'))}</button>
-      <button class="btn ghost sm" type="button" data-act="ptExport" data-id="${p.id}">${ic('download', 'sm')}${esc(t('exportBtn'))}</button>
+      <button class="btn ghost sm" type="button" data-act="ptMore" data-id="${p.id}" aria-haspopup="dialog" aria-label="${esc(t('more'))}" title="${esc(t('more'))}">${ic('more', 'sm')}</button>
     </div>
     <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="ptTab" data-v="${k}">${esc(l)}</button>`).join('')}</div>
     ${body}

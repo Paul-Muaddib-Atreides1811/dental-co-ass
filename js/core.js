@@ -119,16 +119,16 @@ const dotInitials = name => initials(name).split('').join('.') + '.';
 function mascot(cls = '') {
   // fixed width/height attributes so no browser can squash it
   return `<svg class="mascot ${cls}" width="120" height="120" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-  <ellipse cx="60" cy="113" rx="30" ry="4.5" fill="rgb(20 10 60/.18)"/>
-  <path d="M24 42C22 24 30 14 42 15c7 1 11 5 18 5s11-4 18-5c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4-1-8-2-16-6-20-3-3-7-3-10 0-4 4-5 12-6 20-1 7-6 9-9 4-5-8-6-22-8-34-2-8-7-16-8-28Z" fill="#fff" stroke="#d8cdf7" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse class="mshadow" cx="60" cy="113" rx="30" ry="4.5" fill="rgb(20 10 60/.18)"/>
+  <g class="mbody"><path d="M24 42C22 24 30 14 42 15c7 1 11 5 18 5s11-4 18-5c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4-1-8-2-16-6-20-3-3-7-3-10 0-4 4-5 12-6 20-1 7-6 9-9 4-5-8-6-22-8-34-2-8-7-16-8-28Z" fill="#fff" stroke="#d8cdf7" stroke-width="2" stroke-linejoin="round"/>
   <path d="M78 15c12-1 20 9 18 27-1 12-6 20-8 28-2 12-3 26-8 34-3 5-8 3-9-4 4-20 11-42 13-60 1-12-2-20-6-25Z" fill="#ece6ff"/>
   <path d="M32 31c1-7 6-10 12-9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
   <ellipse cx="48" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/><ellipse cx="72" cy="50" rx="4.2" ry="5.2" fill="#2b1f55"/>
   <circle cx="49.6" cy="48" r="1.6" fill="#fff"/><circle cx="73.6" cy="48" r="1.6" fill="#fff"/>
   <ellipse cx="39" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/><ellipse cx="81" cy="60" rx="5.5" ry="3.2" fill="#ff9fb8" opacity=".85"/>
-  <path d="M54 60q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <path d="M104 12l2.6 6.4L113 21l-6.4 2.6L104 30l-2.6-6.4L95 21l6.4-2.6Z" fill="#ffd23f"/>
-  <path d="M12 46l1.6 3.9 3.9 1.6-3.9 1.6L12 57l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
+  <path d="M54 60q6 6 12 0" stroke="#2b1f55" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+  <path class="mspark" d="M104 12l2.6 6.4L113 21l-6.4 2.6L104 30l-2.6-6.4L95 21l6.4-2.6Z" fill="#ffd23f"/>
+  <path class="mspark" d="M12 46l1.6 3.9 3.9 1.6-3.9 1.6L12 57l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#ffd23f" opacity=".8"/>
 </svg>`;
 }
 
@@ -158,6 +158,7 @@ function blob(i, color, mood = 'ok', cls = 'blob') {
 const COLS = ['meta', 'depts', 'logs', 'patients', 'appts', 'notes'];
 const LSK = 'koasgigi:v1:';
 const SAFE_ID = /^[\w-]{1,64}$/;
+const SPLIT_MQ = '(min-width:760px)'; // patient list and detail side by side (iPad portrait and up); keep in step with .pgrid.split in app.css
 const Store = { mode: 'loading', db: null, base: '', confirmed: {}, err: null, slow: false, note: '', assets: undefined };
 const WQ = { pending: new Map(), running: new Set() };
 
@@ -240,6 +241,16 @@ function del(col, id) {
   else { lsSet(LSK + col, m); if (typeof syncChanged === 'function') syncChanged(col, id, true); }
   scheduleRender();
   return true;
+}
+/* delete now, offer Undo for a few seconds (for items whose deletion loses nothing else) */
+function delUndo(col, id) {
+  const o = S.data[col][id];
+  if (!o || !del(col, id)) return;
+  toast(t('deletedUndo'), { label: t('undo'), fn: () => put(col, o) });
+}
+function putUndo(col, before, after) {
+  if (!put(col, after)) return;
+  toast(t('deletedUndo'), { label: t('undo'), fn: () => put(col, before) });
 }
 function queueWrite(col, id, obj) {
   WQ.pending.set(col + '/' + id, { col, id, obj });
