@@ -14,6 +14,7 @@ const NAV = [
 const MORE = ['notes', 'library', 'tools', 'prefs'];
 /* update log, newest first: add an entry here with each release */
 const CHANGELOG = [
+  ['1.8', 'Log "Yang baru", tarian gigi yang lebih lucu, dan tombol Lewati di layar pembuka', 'Update log, a cuter tooth dance, and a Skip button on the opening screen'],
   ['1.7', 'Tampilan iPhone & iPad lebih rapi, departemen bisa dilipat, tombol Urungkan setelah hapus, gigi di Beranda menari kalau diketuk', 'Tidier iPhone & iPad layout, collapsible departments, Undo after delete, the home tooth dances when tapped'],
   ['1.6', 'Pilih DPJP dari daftar, tambah DPJP baru, atau hapus dari daftar', 'Pick a supervisor from a list, add a new one, or remove one from the list'],
   ['1.5', 'Perbaikan sinkron: lebih hemat, hapus foto ikut tersinkron, impor lebih aman', 'Sync fixes: fewer uploads, deleted photos sync, safer import'],
