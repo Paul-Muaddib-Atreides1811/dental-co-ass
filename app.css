@@ -497,3 +497,10 @@ html:has(#modal.open),html:has(#modal.open) body{overflow:hidden}
 #splash{cursor:pointer}
 #splash .sp-skip{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:500 12.5px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:#8a84a3;opacity:0;pointer-events:none;animation:sp-hint .8s 1s ease both}
 @keyframes sp-hint{to{opacity:.6}}
+
+.nfcard h3{font-size:15px;margin:10px 0 0;color:var(--muted)}
+.nfset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:6px}
+.nfset:disabled{opacity:.45}
+.nfcard .check small.nfh{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+#fab[hidden]{display:none}
+.toast button{flex:none}

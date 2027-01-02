@@ -57,12 +57,16 @@ const ICD = [
 
 /* ---------- profile & preferences ---------- */
 const profile = () => S.data.meta.profile || null;
+const NOTIF_DEF = { on: true, sound: true, tone: 'chime', vibrate: true, lead: 60, appt: true, confirm: true, personal: true, acc: true, quiet: false, qFrom: 22, qTo: 6 };
+const leadTxt = m => m % 60 ? t('nMins', { n: m }) : t('nHours', { n: m / 60 });
+/* quiet hours may run past midnight (22 -> 6); equal hours mean never quiet */
+const inQuiet = (h, from, to) => from !== to && (from < to ? h >= from && h < to : h >= from || h < to);
 function prefs() {
   const p = profile() || {};
   return {
     name: p.name || '', inst: p.inst || '', nim: p.nim || '', phone: p.phone || '',
     loc: p.loc || '', bring: Array.isArray(p.bring) ? p.bring : BRING[S.lang].slice(0, 2),
-    remindHour: p.remindHour ?? 9, initialsInCal: p.initialsInCal ?? true,
+    remindHour: p.remindHour ?? 9, initialsInCal: p.initialsInCal ?? true, notif: { ...NOTIF_DEF, ...(p.notif || {}) },
     waLang: p.waLang || 'id', tpl: p.tpl || {}, privacy: !!p.privacy,
   };
 }
@@ -268,7 +272,7 @@ function buildIcs(list, opts = {}) {
       const msg = a.type === 'personal' ? t('calD1Personal', { n: sum, t: a.time || '' }) : t('calD1', { n: sum, t: a.time || '' });
       lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(msg)}`, `TRIGGER;VALUE=DATE-TIME:${icsUtc(at)}`, 'END:VALARM');
     }
-    if (!a.rem || a.rem.h1 !== false) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t('remSoon', { n: sum, t: a.time || '' }))}`, 'TRIGGER:-PT1H', 'END:VALARM');
+    if (!a.rem || a.rem.h1 !== false) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(t('remSoon', { d: leadTxt(pr.notif.lead), n: sum, t: a.time || '' }))}`, `TRIGGER:-PT${pr.notif.lead}M`, 'END:VALARM');
     lines.push('END:VEVENT');
   }
   for (const c of opts.cancel || []) {

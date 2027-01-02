@@ -118,6 +118,7 @@ const ACT = {
   privacy: () => { S.ui.privacy = !S.ui.privacy; render(); },
   reminders: () => remindersPanel(),
   more: () => moreSheet(),
+  notifTest: () => notify([{ title: t('nfTestTitle'), body: t('nfTestBody') }], true),
   changelog: () => openModal({ title: t('whatsNew'), body: `<ol class="clog">${CHANGELOG.map(([v, id, en], i) => `<li><b>v${v}</b>${i ? '' : ` <span class="tag">${esc(t('latest'))}</span>`}<p>${esc(S.lang === 'id' ? id : en)}</p></li>`).join('')}</ol>` }),
   quickAdd: () => quickAdd(),
   newAppt: el => FORMS.appt({ pt: el.dataset.pt || '', date: el.dataset.date || '' }),
@@ -201,13 +202,13 @@ const ACT = {
   screenSave: () => screenSave(),
   saveProfile: () => { if (saveProfile({ name: val('pf_name'), nim: val('pf_nim'), inst: val('pf_inst'), phone: val('pf_phone') })) toast(t('saved')); },
   savePrefs: () => {
-    if (saveProfile({ waLang: val('pf_walang'), loc: val('pf_loc'), bring: val('pf_bring').split(',').map(s => s.trim()).filter(Boolean), remindHour: num(val('pf_hour')), initialsInCal: val('pf_initials'), privacy: val('pf_privacy') })) toast(t('saved'));
+    if (saveProfile({ waLang: val('pf_walang'), loc: val('pf_loc'), bring: val('pf_bring').split(',').map(s => s.trim()).filter(Boolean), initialsInCal: val('pf_initials'), privacy: val('pf_privacy') })) toast(t('saved'));
   },
   notifPerm: async () => {
     const st = $$('#notifst').pop();
     const say = m => { if (st) st.textContent = m; else toast(m); };
     if (!('Notification' in window)) { say(t('notifNo')); return; }
-    try { const r = await Notification.requestPermission(); say(r === 'granted' ? t('notifOn') : t('notifBlocked')); }
+    try { const r = await Notification.requestPermission(); say(r === 'granted' ? t('notifOn') : t('notifBlocked')); if (S.route === 'prefs') render(); }
     catch (e) { say(t('notifBlocked')); }
   },
   saveTpl: () => {
@@ -259,6 +260,7 @@ document.addEventListener('change', e => {
   else if (id === 'pttag') { S.ui.ptTag = el.value; render(); }
   else if (id === 'recapall') { S.ui.recapAll = el.checked; render(); }
   else if (id === 'phfile') { const f = el.files && el.files[0]; el.value = ''; if (f && S.ui.patientId) photoEditor(f, S.ui.patientId); }
+  else if (el.dataset.nf) saveNotif(el);
   else if (id === 'importfile') { const f = el.files && el.files[0]; el.value = ''; if (f) importJson(f); }
   else if (S.route === 'tools' && el.closest('#view') && (el.type === 'checkbox' || el.tagName === 'SELECT')) updateTool(id);
 });
@@ -273,21 +275,62 @@ addEventListener('claude:export', e => {
 });
 
 /* ---------- reminders ---------- */
-function notify(list) {
+function saveNotif(el) {
+  const k = el.dataset.nf;
+  const v = el.type === 'checkbox' ? el.checked : k === 'tone' ? el.value : num(el.value);
+  if (!saveProfile(k === 'remindHour' ? { remindHour: v } : { notif: { ...prefs().notif, [k]: v } })) return;
+  if (k === 'tone' || (k === 'sound' && v)) playTone(prefs().notif.tone);
+}
+/* notification tones drawn with Web Audio, so no sound files ship with the app: [frequency Hz, start s, length s] */
+const TONES = {
+  chime: [[880, 0, .45], [1318.5, .13, .7]],
+  bell: [[784, 0, 1.3], [1568, 0, .5], [2352, 0, .25]],
+  pop: [[620, 0, .12], [930, .09, .18]],
+  harp: [[523.3, 0, .6], [659.3, .11, .6], [784, .22, .6], [1046.5, .33, .9]],
+};
+let AC = null;
+function audioCtx() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+  return AC;
+}
+// iPhone only lets a page make sound after a tap, and pauses audio in the background: wake it on every tap
+addEventListener('pointerdown', () => { if (S.screen === 'app' && prefs().notif.sound) audioCtx(); }, { passive: true });
+function playTone(name) {
+  const ac = audioCtx();
+  if (!ac) return;
+  const t0 = ac.currentTime + .02;
+  for (const [f, at, d] of TONES[name] || TONES.chime) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t0 + at);
+    g.gain.exponentialRampToValueAtTime(.22, t0 + at + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0 + at); o.stop(t0 + at + d + .05);
+  }
+}
+/* test: ignore the on switch and quiet hours, so the test always shows what a reminder looks and sounds like */
+function notify(list, test) {
   if (!list.length) return;
+  const nf = prefs().notif;
+  if (!nf.on && !test) return;
   const one = list[0];
   toast(list.length === 1 ? one.title + (one.body ? ' · ' + one.body : '') : t('remMany', { n: list.length }), { label: t('view'), fn: remindersPanel });
-  systemNotify(list.slice(0, 3));
+  if (!test && nf.quiet && inQuiet(new Date().getHours(), nf.qFrom, nf.qTo)) return;
+  if (nf.sound) playTone(nf.tone);
+  if (nf.vibrate && navigator.vibrate) navigator.vibrate([120, 80, 120]);
+  systemNotify(list.slice(0, 3), nf);
 }
-async function systemNotify(list) {
+async function systemNotify(list, nf) {
   try {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     // installed app (iPhone/iPad home screen) must notify through its service worker
     let reg = null;
     try { reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null; } catch (e) { reg = null; }
     for (const m of list) {
-      if (reg) await reg.showNotification(m.title, { body: m.body, icon: 'icons/icon-192.png', tag: m.title });
-      else new Notification(m.title, { body: m.body });
+      const o = { body: m.body, icon: 'icons/icon-192.png', tag: m.title, silent: !nf.sound, vibrate: nf.vibrate ? [120, 80, 120] : [] };
+      if (reg) await reg.showNotification(m.title, o);
+      else new Notification(m.title, o);
     }
   } catch (e) { /* not allowed here: the in-app reminder already showed */ }
 }
@@ -295,15 +338,15 @@ function checkReminders() {
   if (S.screen !== 'app') return;
   const seen = lsGet('koasgigi:seen', {});
   const now = new Date();
-  const hour = prefs().remindHour;
+  const hour = prefs().remindHour, nf = prefs().notif;
   let changed = false;
   const out = [];
   for (const a of appts()) {
     if (a.status !== 'sched' && a.status !== 'conf') continue;
     const [s] = apptRange(a);
     if (s < now) continue;
-    const nm = apptName(a);
-    if (!a.rem || a.rem.d1 !== false) {
+    const nm = apptName(a), mine = a.type === 'personal';
+    if ((!a.rem || a.rem.d1 !== false) && (mine ? nf.personal : nf.confirm)) {
       const trig = dtOf(addDays(a.date, -1)); trig.setHours(hour, 0, 0, 0);
       const key = `${a.id}:d1:${a.date}`;
       if (now >= trig && now < dtOf(a.date) && !seen[key]) {
@@ -311,13 +354,19 @@ function checkReminders() {
         out.push({ title: a.type === 'personal' ? t('remEventTomorrow', { n: nm }) : t('remConfirm', { n: nm }), body: `${a.time || ''} ${a.proc || a.title || ''}`.trim() });
       }
     }
-    if (!a.rem || a.rem.h1 !== false) {
+    if ((!a.rem || a.rem.h1 !== false) && (mine ? nf.personal : nf.appt)) {
       const key = `${a.id}:h1:${a.date}${a.time}`;
-      if (now >= new Date(s.getTime() - 3600e3) && !seen[key]) {
+      if (now >= new Date(s.getTime() - nf.lead * 60e3) && !seen[key]) {
         seen[key] = Date.now(); changed = true;
-        out.push({ title: t('remSoon', { n: nm, t: a.time || '' }), body: a.loc || '' });
+        out.push({ title: t('remSoon', { d: leadTxt(nf.lead), n: nm, t: a.time || '' }), body: a.loc || '' });
       }
     }
+  }
+  const accKey = 'acc:' + today();
+  if (nf.acc && now.getHours() >= hour && !seen[accKey]) {
+    const n = logs().filter(l => l.status === 'pending' && daysAgo(l.date) > 7).length;
+    seen[accKey] = Date.now(); changed = true;
+    if (n) out.push({ title: t('remAcc', { n }), body: '' });
   }
   if (changed) {
     const cut = Date.now() - 30 * 864e5;

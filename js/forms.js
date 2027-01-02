@@ -210,7 +210,7 @@ FORMS.appt = function formAppt(args = {}) {
       <div class="full stack ${a.type === 'patient' ? '' : 'hide'}" id="ap_bringw" style="gap:6px"><span class="small muted" style="font-weight:600">${esc(t('bring'))}</span><div class="chips" id="ap_bring">${bringOpts.map(b => `<button type="button" class="chip ${bring.has(b) ? 'on' : ''}" data-b="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>
       <div class="full stack" style="gap:2px"><span class="small muted" style="font-weight:600">${esc(t('reminders'))}</span>
         <label class="check"><input type="checkbox" id="ap_d1" ${a.rem?.d1 !== false ? 'checked' : ''}>${esc(t('remindD1', { h: pad(pr.remindHour) + ':00' }))}</label>
-        <label class="check"><input type="checkbox" id="ap_h1" ${a.rem?.h1 !== false ? 'checked' : ''}>${esc(t('remindH1'))}</label></div>
+        <label class="check"><input type="checkbox" id="ap_h1" ${a.rem?.h1 !== false ? 'checked' : ''}>${esc(t('remindH1', { d: leadTxt(pr.notif.lead) }))}</label></div>
       <div class="full stack" style="gap:6px"><span class="small muted" style="font-weight:600">${esc(t('status'))}</span>${segHtml('ap_status', ASTATUS.map(s => [s, t('as_' + s)]), a.status)}</div>
       ${fld(t('notes'), `<textarea id="ap_note">${esc(a.note || '')}</textarea>`, 'full')}
     </div><datalist id="apProc">${allReqNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`,
@@ -285,7 +285,7 @@ function apptMenu(id) {
       <div><span class="small muted" style="font-weight:600">${esc(t('changeStatus'))}</span><div class="chips" style="margin-top:6px">${ASTATUS.map(s => `<button type="button" class="chip ${a.status === s ? 'on' : ''}" data-st="${s}">${esc(t('as_' + s))}</button>`).join('')}</div></div>
       <div class="sheetlist">
         <a href="${esc(gcalHref(a))}" target="_blank" rel="noopener"><span class="ico">${ic('cal')}</span><span>${esc(t('addGcal'))}<small>${esc(t('gcalHint'))}</small></span></a>
-        <button type="button" id="am_ics"><span class="ico">${ic('download')}</span><span>${esc(t('downloadIcs'))}<small>${esc(t('icsHint'))}</small></span></button>
+        <button type="button" id="am_ics"><span class="ico">${ic('download')}</span><span>${esc(t('downloadIcs'))}<small>${esc(t('icsHint', { d: leadTxt(prefs().notif.lead) }))}</small></span></button>
         ${isP ? `<button type="button" id="am_pt"><span class="ico">${ic('user')}</span><span>${esc(t('openPatient'))}</span></button>` : ''}
         <button type="button" id="am_edit"><span class="ico">${ic('edit')}</span><span>${esc(t('edit'))}</span></button>
       </div></div>`,

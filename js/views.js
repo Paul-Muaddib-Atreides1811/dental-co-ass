@@ -14,6 +14,7 @@ const NAV = [
 const MORE = ['notes', 'library', 'tools', 'prefs'];
 /* update log, newest first: add an entry here with each release */
 const CHANGELOG = [
+  ['1.9', 'Pengaturan notifikasi lengkap: nyala/mati, bunyi & nada, getar, pilih bagian yang diingatkan, waktu pengingat, jam tenang, dan tombol tes', 'Full notification settings: on/off, sound & tone, vibration, choose what to be reminded about, reminder timing, quiet hours, and a test button'],
   ['1.8', 'Log "Yang baru", tarian gigi yang lebih lucu, dan ketuk layar pembuka untuk melewati intro', 'Update log, a cuter tooth dance, and tap the opening screen to skip it'],
   ['1.7', 'Tampilan iPhone & iPad lebih rapi, departemen bisa dilipat, tombol Urungkan setelah hapus, gigi di Beranda menari kalau diketuk', 'Tidier iPhone & iPad layout, collapsible departments, Undo after delete, the home tooth dances when tapped'],
   ['1.6', 'Pilih DPJP dari daftar, tambah DPJP baru, atau hapus dari daftar', 'Pick a supervisor from a list, add a new one, or remove one from the list'],
@@ -405,7 +406,7 @@ function vCalendar() {
       ${day.length ? `<div class="list">${day.map(a => apptItem(a)).join('')}</div>` : `<div class="card empty" style="padding:18px">${ic('cal', 'lg')}<p>${esc(t('noAppts'))}</p></div>`}
       <h3 style="margin-top:8px">${esc(t('next14'))}</h3>
       ${up.length ? `<div class="list">${up.map(a => apptItem(a, { showDate: true })).join('')}</div>` : `<p class="muted small">${esc(t('noUpcoming'))}</p>`}
-      <p class="small muted">${esc(t('calHint'))}</p>
+      <p class="small muted">${esc(t('calHint', { d: leadTxt(prefs().notif.lead) }))}</p>
     </div>
   </div>`;
 }
@@ -611,6 +612,37 @@ function updateTool(id) {
 }
 
 /* ---------------- PREFERENCES ---------------- */
+function notifPermText() {
+  if (!('Notification' in window)) return t('notifNo');
+  return Notification.permission === 'granted' ? t('notifOn') : Notification.permission === 'denied' ? t('notifBlocked') : t('nfPermAsk');
+}
+function notifCard(p) {
+  const nf = p.notif;
+  const ck = (k, label, hint) => `<label class="check"><input type="checkbox" data-nf="${k}" ${nf[k] ? 'checked' : ''}><span>${esc(label)}${hint ? `<small class="nfh">${esc(hint)}</small>` : ''}</span></label>`;
+  const sel = (k, opts, cur) => `<select data-nf="${k}">${opts.map(([v, l]) => opt(v, l, cur)).join('')}</select>`;
+  const hrs = Array.from({ length: 24 }, (_, h) => [h, pad(h) + ':00']);
+  const granted = 'Notification' in window && Notification.permission === 'granted';
+  return `<section class="card stack nfcard"><h2>${esc(t('notifications'))}</h2>
+    <div class="row between wrap" style="gap:8px"><span class="small muted" id="notifst">${esc(notifPermText())}</span>${granted || !('Notification' in window) ? '' : `<button class="btn ghost sm" type="button" data-act="notifPerm">${ic('bell', 'sm')}${esc(t('enableNotif'))}</button>`}</div>
+    ${ck('on', t('nfOn'))}
+    <fieldset class="nfset" ${nf.on ? '' : 'disabled'}>
+      <h3>${esc(t('nfSound'))}</h3>
+      ${ck('sound', t('nfSoundOn'), t('nfSoundHint'))}
+      <div class="row" style="gap:8px;align-items:end">${fld(t('nfTone'), sel('tone', ['chime', 'bell', 'pop', 'harp'].map(k => [k, t('tone_' + k)]), nf.tone))}<button class="btn ghost" type="button" data-act="notifTest">${ic('bell', 'sm')}${esc(t('nfTest'))}</button></div>
+      ${ck('vibrate', t('nfVibrate'), t('nfVibrateHint'))}
+      <h3>${esc(t('nfWhat'))}</h3>
+      ${ck('appt', t('nfAppt', { d: leadTxt(nf.lead) }))}
+      ${ck('confirm', t('nfConfirm', { h: pad(p.remindHour) + ':00' }))}
+      ${ck('personal', t('nfPersonal'))}
+      ${ck('acc', t('nfAcc'))}
+      <h3>${esc(t('nfWhen'))}</h3>
+      <div class="fgrid">${fld(t('nfLead'), sel('lead', [15, 30, 60, 120].map(m => [m, leadTxt(m)]), nf.lead))}${fld(t('remindHour'), sel('remindHour', [6, 7, 8, 9, 10, 12, 15, 17, 19, 20].map(h => [h, pad(h) + ':00']), p.remindHour))}</div>
+      ${ck('quiet', t('nfQuiet'), t('nfQuietHint'))}
+      ${nf.quiet ? `<div class="fgrid">${fld(t('nfFrom'), sel('qFrom', hrs, nf.qFrom))}${fld(t('nfTo'), sel('qTo', hrs, nf.qTo))}</div>` : ''}
+    </fieldset>
+    <p class="small muted">${esc(t('notifHint'))}</p>
+  </section>`;
+}
 function vPrefs() {
   const p = prefs();
   const tplLang = S.ui.tplLang || p.waLang;
@@ -626,12 +658,11 @@ function vPrefs() {
     <section class="card stack"><h2>${esc(t('apptDefaults'))}</h2>
       ${fld(t('defaultLoc'), inp('pf_loc', p.loc, `placeholder="${esc(t('locPh'))}"`))}
       ${fld(t('defaultBring'), inp('pf_bring', p.bring.join(', '), `placeholder="${esc(BRING[S.lang].join(', '))}"`))}
-      ${fld(t('remindHour'), `<select id="pf_hour">${[6, 7, 8, 9, 10, 12, 15, 17, 19, 20].map(h => opt(h, pad(h) + ':00', p.remindHour)).join('')}</select>`)}
       <label class="check"><input type="checkbox" id="pf_initials" ${p.initialsInCal ? 'checked' : ''}>${esc(t('initialsInCal'))}</label>
       <label class="check"><input type="checkbox" id="pf_privacy" ${p.privacy ? 'checked' : ''}>${esc(t('privacyDefault'))}</label>
       <button class="btn" type="button" data-act="savePrefs">${esc(t('save'))}</button>
-      <div class="stack" style="gap:8px"><b>${esc(t('notifications'))}</b><p class="small muted">${esc(t('notifHint'))}</p><button class="btn ghost" type="button" data-act="notifPerm">${ic('bell', 'sm')}${esc(t('enableNotif'))}</button><span class="small muted" id="notifst"></span></div>
     </section>
+    ${notifCard(p)}
   </div>
   <div class="stack">
     <section class="card stack"><h2>${esc(t('waTemplates'))}</h2><p class="small muted">${esc(t('tplHint'))}</p>

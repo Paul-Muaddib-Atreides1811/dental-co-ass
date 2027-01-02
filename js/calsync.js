@@ -11,7 +11,7 @@ function calStore(m) { try { localStorage.setItem(CAL_KEY, JSON.stringify(m)); }
 const calLive = a => a && a.date >= today() && (a.status === 'sched' || a.status === 'conf');
 function calSig(a) {
   const pr = prefs();
-  return JSON.stringify([a.date, a.time || '', num(a.dur) || 60, apptSummary(a), a.loc || '', !a.rem || a.rem.d1 !== false, !a.rem || a.rem.h1 !== false, pr.remindHour ?? 9, !!pr.initialsInCal]);
+  return JSON.stringify([a.date, a.time || '', num(a.dur) || 60, apptSummary(a), a.loc || '', !a.rem || a.rem.d1 !== false, !a.rem || a.rem.h1 !== false, pr.remindHour ?? 9, !!pr.initialsInCal, pr.notif.lead]);
 }
 function calState() {
   const sent = calSent(), now = today();
@@ -84,7 +84,7 @@ FORMS.calSync = function calSyncSheet(args = {}) {
   const dlg = openModal({
     title: t('calTitle'),
     body: `<div class="stack">
-      <p>${esc(t('calWhy', { h: pad(num(pr.remindHour ?? 9)) + ':00' }))}</p>
+      <p>${esc(t('calWhy', { h: pad(num(pr.remindHour ?? 9)) + ':00', d: leadTxt(pr.notif.lead) }))}</p>
       ${chips}
       <div class="alert ${pr.initialsInCal ? 'info' : 'warn'}">${ic(pr.initialsInCal ? 'eyeoff' : 'alert', 'sm')}<span>${esc(t(pr.initialsInCal ? 'calPrivOk' : 'calPrivWarn'))}</span></div>
       <div class="stack" style="gap:8px">
