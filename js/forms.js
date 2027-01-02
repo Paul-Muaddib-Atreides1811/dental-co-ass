@@ -575,15 +575,20 @@ function remindersPanel() {
   const tu = tomorrowUnconfirmed();
   const td = apptsOn(T).filter(a => a.status === 'sched' || a.status === 'conf');
   const old = logs().filter(l => l.status === 'pending' && daysAgo(l.date) > 7);
+  const box = inbox();
+  const when = at => { const d = new Date(at); const hm = pad(d.getHours()) + ':' + pad(d.getMinutes()); return ymd(d) === T ? hm : relDay(ymd(d)) + ' ' + hm; };
   const dlg = openModal({
     title: t('reminders'),
     body: `<div class="stack">
+      <div class="sec-h"><h3>${esc(t('nfInbox'))} (${box.length})</h3>${box.length ? `<button class="link" type="button" data-act="inboxClear">${esc(t('nfClear'))}</button>` : ''}</div>
+      ${box.length ? `<ul class="inbox">${box.map(m => `<li class="${m.read ? '' : 'new'}"><b>${esc(m.t)}</b>${m.b ? `<span>${esc(m.b)}</span>` : ''}<time>${esc(when(m.at))}</time></li>`).join('')}</ul>` : `<p class="muted small">${esc(t('nfInboxEmpty'))}</p>`}
       <h3>${esc(t('confirmTomorrow'))} (${tu.length})</h3>${tu.length ? `<div class="list">${tu.map(a => apptItem(a)).join('')}</div>` : `<p class="muted small">${esc(t('noTomorrow'))}</p>`}
       <h3>${esc(t('todaySchedule'))} (${td.length})</h3>${td.length ? `<div class="list">${td.map(a => apptItem(a)).join('')}</div>` : `<p class="muted small">${esc(t('noToday'))}</p>`}
       <h3>${esc(t('accOverdue'))} (${old.length})</h3>${old.length ? `<div class="list">${old.map(logItem).join('')}</div>` : `<p class="muted small">${esc(t('noPending'))}</p>`}
-      <div class="card flat stack"><p class="small muted">${esc(t('notifHint'))}</p><button class="btn ghost" type="button" data-act="notifPerm">${ic('bell', 'sm')}${esc(t('enableNotif'))}</button><span class="small muted" id="notifst"></span></div>
+      <button class="btn ghost" type="button" data-act="notifPrefs">${ic('sliders', 'sm')}${esc(t('nfSettings'))}</button>
     </div>`,
   });
+  if (box.some(m => !m.read)) { lsSet(INBOX, box.map(m => ({ ...m, read: true }))); renderTop(); }
   return dlg;
 }
 function screenSave() {

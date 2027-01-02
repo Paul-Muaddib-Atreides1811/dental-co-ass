@@ -118,6 +118,8 @@ const ACT = {
   privacy: () => { S.ui.privacy = !S.ui.privacy; render(); },
   reminders: () => remindersPanel(),
   more: () => moreSheet(),
+  inboxClear: () => { lsSet(INBOX, []); renderTop(); closeModal(); remindersPanel(); },
+  notifPrefs: () => { closeModal(); go('prefs'); },
   notifTest: () => notify([{ title: t('nfTestTitle'), body: t('nfTestBody') }], true),
   changelog: () => openModal({ title: t('whatsNew'), body: `<ol class="clog">${CHANGELOG.map(([v, id, en], i) => `<li><b>v${v}</b>${i ? '' : ` <span class="tag">${esc(t('latest'))}</span>`}<p>${esc(S.lang === 'id' ? id : en)}</p></li>`).join('')}</ol>` }),
   quickAdd: () => quickAdd(),
@@ -275,6 +277,14 @@ addEventListener('claude:export', e => {
 });
 
 /* ---------- reminders ---------- */
+/* notification inbox: this device only, newest first, last 14 days (at most 60) */
+const INBOX = 'koasgigi:inbox';
+const inbox = () => lsGet(INBOX, []);
+function inboxAdd(list) {
+  const cut = Date.now() - 14 * 864e5;
+  lsSet(INBOX, [...list.map(m => ({ t: m.title, b: m.body || '', at: Date.now(), read: false })), ...inbox()].filter(m => m.at > cut).slice(0, 60));
+}
+const inboxUnread = () => inbox().filter(m => !m.read).length;
 function saveNotif(el) {
   const k = el.dataset.nf;
   const v = el.type === 'checkbox' ? el.checked : k === 'tone' ? el.value : num(el.value);
@@ -314,8 +324,10 @@ function notify(list, test) {
   if (!list.length) return;
   const nf = prefs().notif;
   if (!nf.on && !test) return;
-  const one = list[0];
-  toast(list.length === 1 ? one.title + (one.body ? ' · ' + one.body : '') : t('remMany', { n: list.length }), { label: t('view'), fn: remindersPanel });
+  inboxAdd(list);
+  renderTop();
+  $('#top [data-act="reminders"]')?.classList.add('shake');
+  if (test) toast(t('nfTestSent'), { label: t('view'), fn: remindersPanel });
   if (!test && nf.quiet && inQuiet(new Date().getHours(), nf.qFrom, nf.qTo)) return;
   if (nf.sound) playTone(nf.tone);
   if (nf.vibrate && navigator.vibrate) navigator.vibrate([120, 80, 120]);

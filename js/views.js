@@ -14,7 +14,7 @@ const NAV = [
 const MORE = ['notes', 'library', 'tools', 'prefs'];
 /* update log, newest first: add an entry here with each release */
 const CHANGELOG = [
-  ['1.9', 'Pengaturan notifikasi lengkap: nyala/mati, bunyi & nada, getar, pilih bagian yang diingatkan, waktu pengingat, jam tenang, dan tombol tes', 'Full notification settings: on/off, sound & tone, vibration, choose what to be reminded about, reminder timing, quiet hours, and a test button'],
+  ['1.9', 'Pengaturan notifikasi lengkap: nyala/mati, bunyi & nada, getar, pilih bagian yang diingatkan, waktu pengingat, jam tenang, tombol tes, dan kotak notifikasi di ikon lonceng (tidak lagi menutupi layar)', 'Full notification settings: on/off, sound & tone, vibration, choose what to be reminded about, reminder timing, quiet hours, a test button, and a notification inbox behind the bell (no more pop-ups covering the screen)'],
   ['1.8', 'Log "Yang baru", tarian gigi yang lebih lucu, dan ketuk layar pembuka untuk melewati intro', 'Update log, a cuter tooth dance, and tap the opening screen to skip it'],
   ['1.7', 'Tampilan iPhone & iPad lebih rapi, departemen bisa dilipat, tombol Urungkan setelah hapus, gigi di Beranda menari kalau diketuk', 'Tidier iPhone & iPad layout, collapsible departments, Undo after delete, the home tooth dances when tapped'],
   ['1.6', 'Pilih DPJP dari daftar, tambah DPJP baru, atau hapus dari daftar', 'Pick a supervisor from a list, add a new one, or remove one from the list'],
@@ -38,16 +38,11 @@ function renderNav() {
   const items = NAV.slice(0, 4).map(n => `<button type="button" class="${S.route === n.r ? 'on' : ''}" data-go="${n.r}">${ic(n.i)}<span>${esc(t(n.k + 'S') !== n.k + 'S' ? t(n.k + 'S') : t(n.k))}</span></button>`).join('');
   $('#nav').innerHTML = items + `<button type="button" class="${MORE.includes(S.route) ? 'on' : ''}" data-act="more">${ic('grid')}<span>${esc(t('navMore'))}</span></button>`;
 }
-function remindCount() {
-  const T = today();
-  const pend = logs().filter(l => l.status === 'pending' && l.date && daysAgo(l.date) > 7).length;
-  return tomorrowUnconfirmed().length + apptsOn(T).filter(a => a.status === 'sched' || a.status === 'conf').length + pend;
-}
 const daysAgo = d => Math.round((parseD(today()) - parseD(d)) / 864e5);
 function renderTop() {
   const n = NAV.find(x => x.r === S.route);
   const showEye = ['home', 'patients', 'calendar', 'progress'].includes(S.route);
-  const rc = remindCount();
+  const rc = inboxUnread();
   $('#top').innerHTML = `<div class="ttl"><span class="logo"><img class="brandimg" src="icons/icon-192.png" alt=""></span><span>${esc(S.route === 'home' ? 'Dental co-ass' : t(n ? n.k : 'navHome'))}</span></div>
     ${showEye ? `<button class="iconbtn" type="button" data-act="privacy" aria-pressed="${S.ui.privacy}" aria-label="${esc(t('privacyMode'))}" title="${esc(t('privacyMode'))}">${ic(S.ui.privacy ? 'eyeoff' : 'eye')}</button>` : ''}
     <button class="iconbtn" type="button" data-act="reminders" aria-label="${esc(t('reminders'))}">${ic('bell')}${rc ? `<span class="dot">${rc}</span>` : ''}</button>`;

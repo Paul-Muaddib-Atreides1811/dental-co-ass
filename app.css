@@ -504,3 +504,12 @@ html:has(#modal.open),html:has(#modal.open) body{overflow:hidden}
 .nfcard .check small.nfh{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 #fab[hidden]{display:none}
 .toast button{flex:none}
+
+.inbox{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.inbox li{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--card2)}
+.inbox li.new{background:var(--pri-soft)}
+.inbox li.new b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pri);margin-right:8px;vertical-align:middle}
+.inbox span{color:var(--muted);font-size:14px}
+.inbox time{font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.iconbtn.shake{animation:bell-ring .9s cubic-bezier(.36,.07,.19,.97)}}
+@keyframes bell-ring{0%,100%{transform:none}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
